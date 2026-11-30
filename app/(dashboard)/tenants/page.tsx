@@ -18,7 +18,7 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { usePGStore } from '@/lib/store';
-import { formatINR, formatDate, formatPhone } from '@/lib/utils/format';
+import { formatINR, formatDate, formatPhone, getInitials } from '@/lib/utils/format';
 
 export default function TenantsPage() {
   const router = useRouter();
@@ -119,7 +119,7 @@ export default function TenantsPage() {
                   <td className="p-4">
                     <div className="flex items-center gap-3">
                       <div className="h-9 w-9 rounded-full bg-slate-900 flex items-center justify-center font-bold text-white text-xs shadow-xs">
-                        {tenant.full_name.slice(0, 2).toUpperCase()}
+                        {getInitials(tenant.full_name)}
                       </div>
                       <div>
                         <Link href={`/tenants/${tenant.id}`} className="font-bold text-slate-950 hover:text-indigo-700">

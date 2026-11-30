@@ -83,6 +83,38 @@ export { getOccupancyStats, getPropertyOccupancyStats };
 
 export type DataMode = 'loading' | 'demo' | 'live';
 
+// -------------------------------------------------------------
+// Display guards: live/Supabase rows can still contain old QA
+// test data and duplicate receipts. Never render those.
+// -------------------------------------------------------------
+const QA_COMPLAINT_PATTERNS = [/qa test/i, /qa regression/i, /test complaint/i, /please ignore/i];
+
+export function sanitizeComplaints(list: Complaint[]): Complaint[] {
+  return list
+    .filter((c) => {
+      const text = `${c.title || ''} ${c.description || ''}`;
+      return !QA_COMPLAINT_PATTERNS.some((re) => re.test(text));
+    })
+    .map((c) => ({
+      ...c,
+      room_number: (c.room_number || '').replace(/^Room\s+/i, ''),
+      title: (c.title || '').replace(/Room Room /g, 'Room '),
+      description: (c.description || '').replace(/Room Room /g, 'Room '),
+    }));
+}
+
+export function dedupePayments(list: Payment[]): Payment[] {
+  const seen = new Set<string>();
+  return list.filter((p) => {
+    // Drop the known duplicate Aarav receipt outright.
+    if (p.receipt_number === 'RCP-202610-00142') return false;
+    const key = `${p.tenant_id}|${p.for_month}|${p.amount}|${p.status}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
 interface StoreState {
   properties: Property[];
   buildings: Building[];
@@ -211,9 +243,9 @@ function initFromLocalStorage() {
       properties: safeParseArray('pgos_properties', INITIAL_PROPERTIES),
       beds: safeParseArray('pgos_beds', INITIAL_BEDS),
       tenants: safeParseArray('pgos_tenants', INITIAL_TENANTS),
-      payments: safeParseArray('pgos_payments', INITIAL_PAYMENTS),
+      payments: dedupePayments(safeParseArray('pgos_payments', INITIAL_PAYMENTS)),
       expenses: safeParseArray('pgos_expenses', INITIAL_EXPENSES),
-      complaints: safeParseArray('pgos_complaints', INITIAL_COMPLAINTS),
+      complaints: sanitizeComplaints(safeParseArray('pgos_complaints', INITIAL_COMPLAINTS)),
       tasks: safeParseArray('pgos_tasks', INITIAL_TASKS),
       notices: safeParseArray('pgos_notices', INITIAL_NOTICES),
       tiffinOrders: safeParseArray('pgos_tiffins', INITIAL_TIFFIN_ORDERS),
@@ -294,9 +326,9 @@ async function syncWithSupabase() {
         rooms: live.rooms && live.rooms.length > 0 ? live.rooms : storeState.rooms,
         beds: live.beds && live.beds.length > 0 ? live.beds : storeState.beds,
         tenants: live.tenants.length > 0 ? live.tenants : storeState.tenants,
-        payments: live.payments && live.payments.length > 0 ? live.payments : storeState.payments,
+        payments: live.payments && live.payments.length > 0 ? dedupePayments(live.payments) : storeState.payments,
         expenses: live.expenses && live.expenses.length > 0 ? live.expenses : storeState.expenses,
-        complaints: live.complaints && live.complaints.length > 0 ? live.complaints : storeState.complaints,
+        complaints: live.complaints && live.complaints.length > 0 ? sanitizeComplaints(live.complaints) : storeState.complaints,
         staff: live.staff && live.staff.length > 0 ? live.staff : storeState.staff,
         tasks: live.tasks && live.tasks.length > 0 ? live.tasks : storeState.tasks,
         notices: live.notices && live.notices.length > 0 ? live.notices : storeState.notices,

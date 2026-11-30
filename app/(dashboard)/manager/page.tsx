@@ -50,7 +50,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { usePGStore } from '@/lib/store';
-import { formatINR, formatPhone, formatDate } from '@/lib/utils/format';
+import { formatINR, formatPhone, formatDate, getInitials } from '@/lib/utils/format';
 import { toast } from 'sonner';
 import {
   StaffAttendanceStatus,
@@ -1109,7 +1109,7 @@ export default function ManagerDashboardPage() {
                     <div className="flex items-start justify-between mb-3">
                       <div className="flex items-center gap-3">
                         <div className="h-10 w-10 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center font-bold text-white text-sm">
-                          {member.name.slice(0, 2).toUpperCase()}
+                          {getInitials(member.name)}
                         </div>
                         <div>
                           <h3 className="text-sm font-bold text-white">{member.name}</h3>

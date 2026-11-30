@@ -19,7 +19,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Modal } from '@/components/ui/modal';
 import { usePGStore } from '@/lib/store';
-import { formatDate, getComplaintStatusBadge } from '@/lib/utils/format';
+import { formatDate, formatRoomNumber, getComplaintStatusBadge } from '@/lib/utils/format';
 import { Complaint } from '@/types/database';
 import { toast } from 'sonner';
 
@@ -143,7 +143,7 @@ export default function ComplaintsPage() {
                         <p className="text-[11px] font-semibold text-slate-700 mt-1 line-clamp-2 leading-relaxed">{item.description}</p>
 
                         <div className="pt-2.5 mt-2.5 border-t border-slate-200 flex items-center justify-between text-[10px] font-bold text-slate-800">
-                          <span>Room <strong className="text-slate-950">{item.room_number || '101'}</strong></span>
+                          <span>Room <strong className="text-slate-950">{formatRoomNumber(item.room_number) || '101'}</strong></span>
                           <span>{item.assigned_staff_name || 'Unassigned'}</span>
                         </div>
                       </div>
@@ -168,7 +168,7 @@ export default function ComplaintsPage() {
           isOpen={!!selectedComplaint}
           onClose={() => setSelectedComplaint(null)}
           title={`Ticket: ${selectedComplaint.title}`}
-          description={`Room ${selectedComplaint.room_number || '101'} • Reported by ${selectedComplaint.tenant_name || 'Resident'}`}
+          description={`Room ${formatRoomNumber(selectedComplaint.room_number) || '101'} • Reported by ${selectedComplaint.tenant_name || 'Resident'}`}
         >
           <div className="space-y-4">
             <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-300 space-y-2 text-xs">

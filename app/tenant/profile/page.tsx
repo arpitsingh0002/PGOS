@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { usePGStore } from '@/lib/store';
 import { DEMO_TENANT } from '@/lib/data/initial-data';
-import { formatINR, formatDate, formatPhone } from '@/lib/utils/format';
+import { formatINR, formatDate, formatPhone, getInitials } from '@/lib/utils/format';
 import { toast } from 'sonner';
 
 export default function TenantProfilePage() {
@@ -31,7 +31,7 @@ export default function TenantProfilePage() {
 
       <div className="p-4 rounded-2xl bg-white border border-slate-300 shadow-sm flex items-center gap-4">
         <div className="h-12 w-12 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center font-bold text-white text-base shadow-xs">
-          {currentTenant?.full_name.slice(0, 2).toUpperCase()}
+          {getInitials(currentTenant?.full_name)}
         </div>
         <div>
           <h2 className="text-base font-bold text-slate-950">{currentTenant?.full_name}</h2>

@@ -17,7 +17,7 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { usePGStore } from '@/lib/store';
-import { formatINR, formatPhone, formatDate } from '@/lib/utils/format';
+import { formatINR, formatPhone, formatDate, getInitials } from '@/lib/utils/format';
 
 export default function StaffPage() {
   const router = useRouter();
@@ -91,7 +91,7 @@ export default function StaffPage() {
               <div>
                 <div className="flex items-center justify-between mb-3">
                   <div className="h-10 w-10 rounded-xl bg-slate-100 border border-slate-300 flex items-center justify-center font-bold text-slate-950 text-sm shadow-xs">
-                    {member.name.slice(0, 2).toUpperCase()}
+                    {getInitials(member.name)}
                   </div>
                   <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${roleColors[member.role] || 'bg-slate-100 text-slate-950 border-slate-300'}`}>
                     {member.role}

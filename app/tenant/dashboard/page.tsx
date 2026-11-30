@@ -12,13 +12,15 @@ import {
   Clock,
   Sparkles,
   Download,
+  QrCode,
 } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Modal } from '@/components/ui/modal';
 import { usePGStore } from '@/lib/store';
 import { DEMO_TENANT } from '@/lib/data/initial-data';
-import { formatINR, formatDate } from '@/lib/utils/format';
+import { formatINR, formatDate, getInitials } from '@/lib/utils/format';
 import { toast } from 'sonner';
 import { TiffinHubCard } from '@/components/tenant/tiffin-hub-card';
 
@@ -33,15 +35,22 @@ export default function TenantDashboardPage() {
   const myComplaints = complaints.filter((c) => c.tenant_id === currentTenant.id);
   const latestNotice = notices[0];
 
+  const [showPayModal, setShowPayModal] = React.useState(false);
+
+  const handleSimulatePayment = () => {
+    toast.success('UPI Payment Received! Digital Receipt Generated.');
+    setShowPayModal(false);
+  };
+
   return (
     <div className="space-y-5 animate-in fade-in duration-300 pb-12">
       {/* Resident Greeting Card */}
-      <div className="p-5 rounded-3xl bg-gradient-to-br from-indigo-50 via-white to-slate-50 border border-indigo-200 shadow-md relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-500/10 rounded-full blur-2xl pointer-events-none" />
+      <div className="p-5 rounded-3xl bg-gradient-to-br from-orange-100 via-white to-white border border-orange-500/25 shadow-xl relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-32 h-32 bg-orange-500/10 rounded-full blur-2xl pointer-events-none" />
 
         <div className="flex items-start justify-between relative z-10">
           <div>
-            <span className="text-[11px] font-bold text-indigo-900 tracking-wide uppercase">
+            <span className="text-[11px] font-semibold text-orange-600 tracking-wide uppercase">
               Welcome Home
             </span>
             <h1 className="text-xl font-black text-slate-950 tracking-tight mt-0.5">
@@ -56,8 +65,8 @@ export default function TenantDashboardPage() {
             </p>
           </div>
 
-          <div className="h-10 w-10 rounded-2xl bg-indigo-100 text-indigo-950 flex items-center justify-center font-bold text-sm border border-indigo-300 shadow-xs">
-            {currentTenant.full_name.slice(0, 2).toUpperCase()}
+          <div className="h-10 w-10 rounded-2xl bg-orange-600/30 text-orange-600 flex items-center justify-center font-bold text-sm border border-orange-500/30">
+            {getInitials(currentTenant.full_name)}
           </div>
         </div>
 
@@ -71,11 +80,10 @@ export default function TenantDashboardPage() {
 
           <Button
             size="sm"
-            disabled
-            className="bg-slate-200 text-slate-500 cursor-not-allowed text-xs font-bold gap-1.5 border border-slate-300"
-            title="Online payment gateway coming soon"
+            onClick={() => setShowPayModal(true)}
+            className="bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold gap-1.5 shadow-lg shadow-emerald-600/25"
           >
-            <CreditCard className="h-3.5 w-3.5" /> Pay via UPI (Disabled / Coming Soon)
+            <CreditCard className="h-3.5 w-3.5" /> Pay via UPI (Demo)
           </Button>
         </div>
       </div>
@@ -142,6 +150,36 @@ export default function TenantDashboardPage() {
             View Notice Board &rarr;
           </Link>
         </Card>
+      )}
+
+      {/* Pay Modal with UPI QR */}
+      {showPayModal && (
+        <Modal
+          isOpen={showPayModal}
+          onClose={() => setShowPayModal(false)}
+          title="Instant Rent Payment via UPI (Demo)"
+          description={`Amount Due: ${formatINR(currentTenant.monthly_rent)} for ${new Date().toLocaleString('en-IN', { month: 'long', year: 'numeric' })} — demo only, no real money moves.`}
+        >
+          <div className="space-y-4 text-center">
+            <div className="p-4 rounded-2xl bg-white text-slate-900 inline-block mx-auto shadow-md">
+              <QrCode className="h-36 w-36 mx-auto text-slate-900" />
+              <span className="text-[10px] font-mono font-bold block mt-1">UPI ID: royalpalms@okhdfcbank</span>
+            </div>
+
+            <p className="text-xs text-slate-500">
+              Scan with any UPI app (Google Pay, PhonePe, Paytm) to pay instantly.
+            </p>
+
+            <div className="flex items-center justify-center gap-2 pt-2">
+              <Button size="sm" variant="outline" onClick={() => setShowPayModal(false)} className="text-xs">
+                Cancel
+              </Button>
+              <Button size="sm" onClick={handleSimulatePayment} className="bg-emerald-600 hover:bg-emerald-500 text-xs">
+                Simulate Payment Done &check;
+              </Button>
+            </div>
+          </div>
+        </Modal>
       )}
     </div>
   );

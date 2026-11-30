@@ -10,6 +10,20 @@ export function formatPhone(phone: string): string {
   return phone;
 }
 
+export function getInitials(fullName: string | undefined | null): string {
+  if (!fullName) return '?';
+  const parts = fullName.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return '?';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
+export function formatRoomNumber(roomNumber: string | undefined | null): string {
+  if (!roomNumber) return '';
+  const cleaned = String(roomNumber).trim().replace(/^Room\s+/i, '');
+  return cleaned;
+}
+
 export function getBedStatusBadge(status: string) {
   switch (status) {
     case 'available':

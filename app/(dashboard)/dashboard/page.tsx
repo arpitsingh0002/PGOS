@@ -24,7 +24,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { usePGStore } from '@/lib/store';
-import { formatINR, formatDate, getComplaintStatusBadge, getPaymentStatusBadge } from '@/lib/utils/format';
+import { formatINR, formatDate, formatRoomNumber, getComplaintStatusBadge, getPaymentStatusBadge } from '@/lib/utils/format';
 import { toast } from 'sonner';
 
 export default function DashboardPage() {
@@ -326,7 +326,7 @@ export default function DashboardPage() {
                         </span>
                       </div>
                       <p className="text-xs font-bold text-slate-700 mt-1.5">
-                        Room <span className="text-slate-950 font-black">{c.room_number}</span> &bull; <span className="text-slate-950 font-bold">{c.tenant_name}</span> &bull; Priority: <span className="text-amber-900 bg-amber-100 border border-amber-300 px-1.5 py-0.5 rounded uppercase font-black text-[10px]">{c.priority}</span>
+                        Room <span className="text-slate-950 font-black">{formatRoomNumber(c.room_number)}</span> &bull; <span className="text-slate-950 font-bold">{c.tenant_name}</span> &bull; Priority: <span className="text-amber-900 bg-amber-100 border border-amber-300 px-1.5 py-0.5 rounded uppercase font-black text-[10px]">{c.priority}</span>
                       </p>
                     </div>
                     <Link href={`/complaints`} className="self-end sm:self-auto">
