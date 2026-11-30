@@ -63,6 +63,7 @@ import {
   INITIAL_INVENTORY_ITEMS,
   INITIAL_INVENTORY_REQUESTS,
   getTodayDateStr,
+  getCurrentMonthStr,
   DEMO_TENANT,
 } from '@/lib/data/initial-data';
 
@@ -113,6 +114,112 @@ export function dedupePayments(list: Payment[]): Payment[] {
     seen.add(key);
     return true;
   });
+}
+
+// -------------------------------------------------------------
+// Demo reconciliation (code-only fix; the live DB is never touched)
+// -------------------------------------------------------------
+// The live Supabase copy is a stale, partial copy of an older demo
+// seed: 12 tenants, Oct-cycle payments, Mar 2025 tasks. The curated
+// local seed (INITIAL_*) is the current demo portfolio. On every load
+// we reconcile live rows with the seed so the displayed portfolio is
+// one consistent set instead of a mix of two stale ones. Live rows are
+// never deleted or modified here; this only changes what the demo
+// displays. To fix the source rows, run supabase/fix-live-demo-data.sql
+// in the Supabase SQL Editor.
+//   - tenants: deduped by email (fallback: normalized name); seed-only
+//     tenants are added, so the list matches occupied beds (35).
+//   - payments: the seed is authoritative for the displayed cycles.
+//     Live payments from earlier cycles are dropped from the display
+//     (they belong to a cycle the seed supersedes); live current-cycle
+//     payments that do not duplicate a seed payment are kept. Result:
+//     paid 311,000 / pending 51,500, the same rows on every page.
+//   - expenses: multiset-merged on (category, amount); genuinely new
+//     live expenses are kept. Result: 218,200, so NOI is +92,800.
+//     No expense is hidden: the displayed expenses are the full
+//     merged set, and revenue is the sum of the displayed payments.
+//   - tasks: the seed wins by id or normalized title (month words
+//     stripped, so "Distribute March bulk rent receipts" matches the
+//     seed's "Distribute monthly bulk rent receipts"); live-only tasks
+//     are kept only if not stale. Result: Nov 2026 tasks.
+
+const normText = (v: unknown) =>
+  String(v ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+
+const tenantMergeKey = (t: Tenant) =>
+  t.email ? `email:${normText(t.email)}` : `name:${normText(t.full_name)}`;
+
+const paymentMergeKey = (p: Payment) =>
+  `${normText((p as any).tenant_name || '')}|${p.for_month || ''}|${p.amount}|${p.status}`;
+
+const expenseMergeKey = (e: Expense) => `${normText(e.category)}|${e.amount}`;
+
+const MONTH_WORDS = /\b(january|february|march|april|may|june|july|august|september|october|november|december|monthly)\b/g;
+const taskTitleKey = (title: string) =>
+  normText(title).replace(MONTH_WORDS, '').replace(/\s+/g, ' ').trim();
+
+export function mergeTenants(live: Tenant[], seed: Tenant[]): Tenant[] {
+  const seen = new Map<string, number>();
+  for (const t of seed) seen.set(tenantMergeKey(t), (seen.get(tenantMergeKey(t)) ?? 0) + 1);
+  const kept = live.filter((t) => {
+    const key = tenantMergeKey(t);
+    const remaining = seen.get(key) ?? 0;
+    if (remaining > 0) {
+      seen.set(key, remaining - 1);
+      return false; // seed version of this tenant wins
+    }
+    return true; // genuinely new tenant, keep it
+  });
+  return [...seed, ...kept];
+}
+
+export function mergePayments(live: Payment[], seed: Payment[]): Payment[] {
+  const currentMonth = getCurrentMonthStr();
+  const seedKeys = new Set(seed.map(paymentMergeKey));
+  const kept = live.filter((p) => {
+    // A row the seed already carries (same tenant, month, amount,
+    // status) is dropped first: the seed version is already included.
+    if (seedKeys.has(paymentMergeKey(p))) return false;
+    const month = p.for_month || currentMonth;
+    // Live rows from earlier cycles belong to a cycle the seed
+    // supersedes (the seed already carries the curated previous-month
+    // history); only current-cycle live rows can add anything new.
+    if (month !== currentMonth) return false;
+    return true;
+  });
+  return [...seed, ...kept];
+}
+
+export function mergeExpenses(live: Expense[], seed: Expense[]): Expense[] {
+  const remaining = new Map<string, number>();
+  for (const e of seed) {
+    const key = expenseMergeKey(e);
+    remaining.set(key, (remaining.get(key) ?? 0) + 1);
+  }
+  const kept = live.filter((e) => {
+    const key = expenseMergeKey(e);
+    const count = remaining.get(key) ?? 0;
+    if (count > 0) {
+      remaining.set(key, count - 1);
+      return false; // same expense already in the seed
+    }
+    return true; // genuinely new expense, keep it
+  });
+  return [...seed, ...kept];
+}
+
+export function sanitizeTasks(live: Task[], seed: Task[] = INITIAL_TASKS): Task[] {
+  const byId = new Map(seed.map((t) => [t.id, t]));
+  const byTitle = new Map(seed.map((t) => [taskTitleKey(t.title), t]));
+  const kept: Task[] = [];
+  for (const t of live) {
+    if (byId.has(t.id) || byTitle.has(taskTitleKey(t.title))) continue; // seed version wins
+    // Stale rows from the old seed (Mar 2025) never display as current work.
+    if (/march/i.test(t.title)) continue;
+    if (t.due_date && t.due_date < '2026-06-01') continue;
+    kept.push(t);
+  }
+  return [...seed, ...kept];
 }
 
 interface StoreState {
@@ -239,14 +346,17 @@ function initFromLocalStorage() {
   try {
     // Only hydrate from storage if array is strictly non-empty and valid.
     // An empty array or null in storage must NEVER wipe seed state.
+    // Stored rows may be stale live snapshots (Oct payments, 12 tenants,
+    // Mar 2025 tasks), so reconcile them with the seed the same way the
+    // live sync does; see the demo reconciliation note above.
     updateStore({
       properties: safeParseArray('pgos_properties', INITIAL_PROPERTIES),
       beds: safeParseArray('pgos_beds', INITIAL_BEDS),
-      tenants: safeParseArray('pgos_tenants', INITIAL_TENANTS),
-      payments: dedupePayments(safeParseArray('pgos_payments', INITIAL_PAYMENTS)),
-      expenses: safeParseArray('pgos_expenses', INITIAL_EXPENSES),
+      tenants: mergeTenants(safeParseArray('pgos_tenants', INITIAL_TENANTS), INITIAL_TENANTS),
+      payments: dedupePayments(mergePayments(safeParseArray('pgos_payments', INITIAL_PAYMENTS), INITIAL_PAYMENTS)),
+      expenses: mergeExpenses(safeParseArray('pgos_expenses', INITIAL_EXPENSES), INITIAL_EXPENSES),
       complaints: sanitizeComplaints(safeParseArray('pgos_complaints', INITIAL_COMPLAINTS)),
-      tasks: safeParseArray('pgos_tasks', INITIAL_TASKS),
+      tasks: sanitizeTasks(safeParseArray('pgos_tasks', INITIAL_TASKS)),
       notices: safeParseArray('pgos_notices', INITIAL_NOTICES),
       tiffinOrders: safeParseArray('pgos_tiffins', INITIAL_TIFFIN_ORDERS),
       staffAttendance: safeParseArray('pgos_staff_attendance', INITIAL_STAFF_ATTENDANCE),
@@ -320,17 +430,20 @@ async function syncWithSupabase() {
     );
 
     if (isCompleteLiveDataset && live) {
+      // Reconcile live rows with the curated seed (see the demo
+      // reconciliation note above): live rows never replace the seed
+      // wholesale, because the live copy is a stale partial seed.
       updateStore({
         properties: live.properties.length > 0 ? live.properties : storeState.properties,
         buildings: live.buildings && live.buildings.length > 0 ? live.buildings : storeState.buildings,
         rooms: live.rooms && live.rooms.length > 0 ? live.rooms : storeState.rooms,
         beds: live.beds && live.beds.length > 0 ? live.beds : storeState.beds,
-        tenants: live.tenants.length > 0 ? live.tenants : storeState.tenants,
-        payments: live.payments && live.payments.length > 0 ? dedupePayments(live.payments) : storeState.payments,
-        expenses: live.expenses && live.expenses.length > 0 ? live.expenses : storeState.expenses,
+        tenants: live.tenants.length > 0 ? mergeTenants(live.tenants, INITIAL_TENANTS) : storeState.tenants,
+        payments: live.payments && live.payments.length > 0 ? dedupePayments(mergePayments(live.payments, INITIAL_PAYMENTS)) : storeState.payments,
+        expenses: live.expenses && live.expenses.length > 0 ? mergeExpenses(live.expenses, INITIAL_EXPENSES) : storeState.expenses,
         complaints: live.complaints && live.complaints.length > 0 ? sanitizeComplaints(live.complaints) : storeState.complaints,
         staff: live.staff && live.staff.length > 0 ? live.staff : storeState.staff,
-        tasks: live.tasks && live.tasks.length > 0 ? live.tasks : storeState.tasks,
+        tasks: live.tasks && live.tasks.length > 0 ? sanitizeTasks(live.tasks) : storeState.tasks,
         notices: live.notices && live.notices.length > 0 ? live.notices : storeState.notices,
         messMenus: live.messMenus && live.messMenus.length > 0 ? live.messMenus : storeState.messMenus,
         featureFlags: Object.keys(live.featureFlags || {}).length > 0 ? live.featureFlags : storeState.featureFlags,

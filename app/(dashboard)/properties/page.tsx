@@ -91,6 +91,8 @@ export default function PropertiesPage() {
           const totalBeds = stats.totalBeds;
           const occupiedBeds = stats.occupiedBeds;
           const vacantBeds = stats.vacantBeds;
+          const reservedBeds = stats.reservedBeds;
+          const maintenanceBeds = stats.maintenanceBeds;
           const occupancyRate = stats.occupancyRate;
           const propBuildings = buildings.filter((b) => b.property_id === prop.id);
           const buildingsCount = propBuildings.length > 0 ? propBuildings.length : (prop.buildings_count || 1);
@@ -170,6 +172,9 @@ export default function PropertiesPage() {
                       style={{ width: `${occupancyRate}%` }}
                     />
                   </div>
+                  <p className="text-[11px] font-bold text-slate-700 mt-2">
+                    {occupiedBeds} occupied &bull; {vacantBeds} vacant &bull; {reservedBeds} reserved &bull; {maintenanceBeds} maintenance = {totalBeds} total
+                  </p>
                 </div>
               </div>
 

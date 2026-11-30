@@ -39,6 +39,8 @@ export default function DashboardPage() {
     totalBeds,
     occupiedBeds,
     vacantBeds,
+    reservedBeds,
+    maintenanceBeds,
     occupancyRate,
     currentMonthRevenue,
     currentMonthExpenses,
@@ -145,6 +147,9 @@ export default function DashboardPage() {
               style={{ width: `${occupancyRate}%` }}
             />
           </div>
+          <p className="text-[11px] font-bold text-slate-700 mt-2">
+            {occupiedBeds} occupied &bull; {vacantBeds} vacant &bull; {reservedBeds} reserved &bull; {maintenanceBeds} maintenance = {totalBeds} total
+          </p>
         </Card>
 
         {/* Vacant Beds */}
@@ -161,6 +166,9 @@ export default function DashboardPage() {
           </div>
           <p className="text-xs font-bold text-slate-800 mt-2.5">
             Potential upside: <span className="text-emerald-800 font-black">~{formatINR(vacantBeds * 8500)}/mo</span>
+          </p>
+          <p className="text-[11px] font-bold text-slate-700 mt-1">
+            {reservedBeds} reserved &bull; {maintenanceBeds} under maintenance
           </p>
         </Card>
 
@@ -276,6 +284,9 @@ export default function DashboardPage() {
                     </div>
                     <p className="text-xs font-bold text-slate-700 mt-1.5">
                       {prop.city} &bull; <span className="text-slate-950 font-black">{occupiedBedsCount}/{totalBedsCount}</span> beds occupied
+                    </p>
+                    <p className="text-[11px] font-bold text-slate-700 mt-0.5">
+                      {occupiedBedsCount} occupied &bull; {stats.vacantBeds} vacant &bull; {stats.reservedBeds} reserved &bull; {stats.maintenanceBeds} maintenance
                     </p>
                     <div className="mt-2.5 w-full bg-slate-200 rounded-full h-2 overflow-hidden border border-slate-300/60">
                       <div

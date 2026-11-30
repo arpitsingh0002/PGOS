@@ -142,9 +142,12 @@ export default function ComplaintsPage() {
                         </h4>
                         <p className="text-[11px] font-semibold text-slate-700 mt-1 line-clamp-2 leading-relaxed">{item.description}</p>
 
-                        <div className="pt-2.5 mt-2.5 border-t border-slate-200 flex items-center justify-between text-[10px] font-bold text-slate-800">
-                          <span>Room <strong className="text-slate-950">{formatRoomNumber(item.room_number) || '101'}</strong></span>
-                          <span>{item.assigned_staff_name || 'Unassigned'}</span>
+                        <div className="pt-2.5 mt-2.5 border-t border-slate-200 flex items-center flex-wrap gap-x-2 gap-y-0.5 text-[10px] font-bold text-slate-800">
+                          <span>
+                            Room <strong className="text-slate-950">{formatRoomNumber(item.room_number) || '101'}</strong>
+                          </span>
+                          <span className="text-slate-400">&bull;</span>
+                          <span className="truncate">{item.assigned_staff_name || 'Unassigned'}</span>
                         </div>
                       </div>
                     );

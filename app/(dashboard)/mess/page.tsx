@@ -16,7 +16,6 @@ import {
   GraduationCap,
 } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { usePGStore } from '@/lib/store';
 import { formatINR } from '@/lib/utils/format';
@@ -49,10 +48,11 @@ export default function MessOverviewPage() {
           </p>
         </div>
 
-        <Link href="/mess/tiffin">
-          <Button size="sm" className="bg-slate-950 hover:bg-slate-900 text-white font-bold text-xs gap-1.5 shadow-sm">
-            <Package className="h-4 w-4 stroke-[2.5]" /> Tiffin Hub &amp; Returns
-          </Button>
+        <Link
+          href="/mess/tiffin"
+          className="inline-flex items-center justify-center font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 h-8 px-3 text-xs rounded-lg gap-1.5 bg-slate-950 hover:bg-slate-900 text-white font-bold shadow-sm"
+        >
+          <Package className="h-4 w-4 stroke-[2.5]" /> Tiffin Hub &amp; Returns
         </Link>
       </div>
 
@@ -93,10 +93,14 @@ export default function MessOverviewPage() {
           </div>
 
           <div className="flex items-center gap-2 self-start md:self-center">
-            <Link href="/mess/tiffin">
-              <Button size="sm" className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs gap-1.5 shadow-sm">
-                Manage Tiffins &amp; Returns <ChevronRight className="h-3.5 w-3.5 stroke-[2.5]" />
-              </Button>
+            {/* Plain anchor, not a button inside a link: a nested <button>
+                inside <a> is invalid HTML and the click often never
+                navigates (this broke the Weekly Menu button). */}
+            <Link
+              href="/mess/tiffin"
+              className="inline-flex items-center justify-center font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 h-8 px-3 text-xs rounded-lg gap-1.5 bg-orange-600 hover:bg-orange-500 text-white font-bold shadow-sm"
+            >
+              Manage Tiffins &amp; Returns <ChevronRight className="h-3.5 w-3.5 stroke-[2.5]" />
             </Link>
           </div>
         </div>
@@ -120,10 +124,11 @@ export default function MessOverviewPage() {
             </div>
           </div>
 
-          <Link href={`/mess/${messBuildings[0]?.id || 'bld-1'}`}>
-            <Button size="sm" variant="secondary" className="text-xs font-bold gap-1 text-slate-900 border border-slate-300 bg-white hover:bg-slate-100">
-              Edit Weekly Schedule <ChevronRight className="h-3.5 w-3.5 stroke-[2.5]" />
-            </Button>
+          <Link
+            href={`/mess/${messBuildings[0]?.id || 'bld-1'}`}
+            className="inline-flex items-center justify-center font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 h-8 px-3 text-xs rounded-lg gap-1 bg-slate-100 hover:bg-slate-200 text-slate-900 border border-slate-300 font-bold"
+          >
+            Edit Weekly Schedule <ChevronRight className="h-3.5 w-3.5 stroke-[2.5]" />
           </Link>
         </div>
 
@@ -188,22 +193,25 @@ export default function MessOverviewPage() {
                 </div>
 
                 <div className="pt-3 border-t border-slate-200 flex items-center gap-2">
-                  <Link href={`/mess/${bld.id}`} className="flex-1">
-                    <Button size="sm" variant="secondary" className="w-full text-xs font-bold border border-slate-300 text-slate-900 bg-white hover:bg-slate-100">
-                      Weekly Menu
-                    </Button>
+                  <Link
+                    href={`/mess/${bld.id}`}
+                    className="flex-1 inline-flex items-center justify-center font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 h-8 px-3 text-xs rounded-lg gap-1.5 w-full bg-slate-100 hover:bg-slate-200 text-slate-900 border border-slate-300 font-bold"
+                  >
+                    Weekly Menu
                   </Link>
 
-                  <Link href={`/mess/${bld.id}/attendance`} className="flex-1">
-                    <Button size="sm" variant="outline" className="w-full text-xs font-bold border-slate-300 text-slate-900 hover:bg-slate-100">
-                      Attendance
-                    </Button>
+                  <Link
+                    href={`/mess/${bld.id}/attendance`}
+                    className="flex-1 inline-flex items-center justify-center font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 h-8 px-3 text-xs rounded-lg gap-1.5 w-full border border-slate-300 text-slate-900 hover:bg-slate-100 font-bold"
+                  >
+                    Attendance
                   </Link>
 
-                  <Link href={`/mess/${bld.id}/expenses`} className="flex-1">
-                    <Button size="sm" variant="outline" className="w-full text-xs font-bold border-slate-300 text-slate-900 hover:bg-slate-100">
-                      Food Cost
-                    </Button>
+                  <Link
+                    href={`/mess/${bld.id}/expenses`}
+                    className="flex-1 inline-flex items-center justify-center font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 h-8 px-3 text-xs rounded-lg gap-1.5 w-full border border-slate-300 text-slate-900 hover:bg-slate-100 font-bold"
+                  >
+                    Food Cost
                   </Link>
                 </div>
               </Card>

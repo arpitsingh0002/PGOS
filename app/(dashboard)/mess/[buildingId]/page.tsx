@@ -45,10 +45,12 @@ export default function BuildingMessDetailPage() {
     <div className="space-y-6 animate-in fade-in duration-300">
       <div className="flex items-center justify-between pb-4 border-b border-slate-200">
         <div className="flex items-center gap-3">
-          <Link href="/mess">
-            <Button variant="ghost" size="icon" className="h-9 w-9">
-              <ArrowLeft className="h-4 w-4" />
-            </Button>
+          <Link
+            href="/mess"
+            aria-label="Back to mess"
+            className="inline-flex items-center justify-center font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 h-9 w-9 rounded-lg hover:bg-slate-100 text-slate-600 hover:text-slate-900"
+          >
+            <ArrowLeft className="h-4 w-4" />
           </Link>
           <div>
             <h1 className="text-xl font-bold text-slate-900 tracking-tight">
@@ -61,15 +63,17 @@ export default function BuildingMessDetailPage() {
         </div>
 
         <div className="flex items-center gap-2">
-          <Link href={`/mess/${building?.id}/attendance`}>
-            <Button size="sm" variant="outline" className="text-xs">
-              Meal Attendance
-            </Button>
+          <Link
+            href={`/mess/${building?.id}/attendance`}
+            className="inline-flex items-center justify-center font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 h-8 px-3 text-xs rounded-lg gap-1.5 border border-slate-200 hover:bg-slate-100 text-slate-800 hover:text-slate-900"
+          >
+            Meal Attendance
           </Link>
-          <Link href={`/mess/${building?.id}/expenses`}>
-            <Button size="sm" variant="outline" className="text-xs">
-              Food Expenses
-            </Button>
+          <Link
+            href={`/mess/${building?.id}/expenses`}
+            className="inline-flex items-center justify-center font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 h-8 px-3 text-xs rounded-lg gap-1.5 border border-slate-200 hover:bg-slate-100 text-slate-800 hover:text-slate-900"
+          >
+            Food Expenses
           </Link>
         </div>
       </div>
