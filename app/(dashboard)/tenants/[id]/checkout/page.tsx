@@ -45,8 +45,8 @@ export default function TenantCheckoutPage() {
           </Button>
         </Link>
         <div>
-          <h1 className="text-xl font-bold text-white tracking-tight">Checkout Resident: {tenant?.full_name}</h1>
-          <p className="text-xs text-slate-400">
+          <h1 className="text-xl font-bold text-slate-900 tracking-tight">Checkout Resident: {tenant?.full_name}</h1>
+          <p className="text-xs text-slate-500">
             Vacate bed {tenant?.bed_number || 'Bed A'} &bull; Settle security deposit & deductions
           </p>
         </div>
@@ -55,9 +55,9 @@ export default function TenantCheckoutPage() {
       <Card className="glass-card">
         <form onSubmit={handleConfirmCheckout} className="space-y-6">
           <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-start gap-3">
-            <AlertTriangle className="h-5 w-5 text-amber-400 flex-shrink-0 mt-0.5" />
+            <AlertTriangle className="h-5 w-5 text-amber-600 flex-shrink-0 mt-0.5" />
             <div className="text-xs text-amber-200">
-              <p className="font-semibold text-amber-300">Important Action</p>
+              <p className="font-semibold text-amber-600">Important Action</p>
               <p className="mt-0.5">
                 Executing this checkout will change {tenant?.full_name}&apos;s status to <strong>Checked Out</strong> and immediately free their bed slot in Room {tenant?.room_number} to <strong>Available</strong> for new bookings.
               </p>
@@ -65,7 +65,7 @@ export default function TenantCheckoutPage() {
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-slate-300">Official Checkout Date</label>
+            <label className="text-xs font-semibold text-slate-600">Official Checkout Date</label>
             <Input
               type="date"
               required
@@ -76,13 +76,13 @@ export default function TenantCheckoutPage() {
 
           {/* Deductions Breakdown */}
           <div className="space-y-3 pt-2">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
               Deposit Deductions Breakdown
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="space-y-1">
-                <label className="text-xs text-slate-300">Deep Cleaning & Paint (₹)</label>
+                <label className="text-xs text-slate-600">Deep Cleaning & Paint (₹)</label>
                 <Input
                   type="number"
                   value={paintingDeduction}
@@ -91,7 +91,7 @@ export default function TenantCheckoutPage() {
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs text-slate-300">Pending Electricity / Mess (₹)</label>
+                <label className="text-xs text-slate-600">Pending Electricity / Mess (₹)</label>
                 <Input
                   type="number"
                   value={electricityDeduction}
@@ -100,7 +100,7 @@ export default function TenantCheckoutPage() {
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs text-slate-300">Damages / Repairs (₹)</label>
+                <label className="text-xs text-slate-600">Damages / Repairs (₹)</label>
                 <Input
                   type="number"
                   value={damageDeduction}
@@ -111,23 +111,23 @@ export default function TenantCheckoutPage() {
           </div>
 
           {/* Refund Calculation Box */}
-          <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2 text-xs">
-            <div className="flex items-center justify-between text-slate-400">
+          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+            <div className="flex items-center justify-between text-slate-500">
               <span>Original Security Deposit Held</span>
-              <span className="font-semibold text-white">{formatINR(deposit)}</span>
+              <span className="font-semibold text-slate-900">{formatINR(deposit)}</span>
             </div>
-            <div className="flex items-center justify-between text-rose-400">
+            <div className="flex items-center justify-between text-rose-600">
               <span>Total Deductions</span>
               <span className="font-semibold">-{formatINR(totalDeductions)}</span>
             </div>
-            <div className="pt-2 border-t border-slate-800 flex items-center justify-between text-sm font-bold">
-              <span className="text-white">Net Refundable Security Deposit</span>
-              <span className="text-emerald-400">{formatINR(netRefund)}</span>
+            <div className="pt-2 border-t border-slate-200 flex items-center justify-between text-sm font-bold">
+              <span className="text-slate-900">Net Refundable Security Deposit</span>
+              <span className="text-emerald-600">{formatINR(netRefund)}</span>
             </div>
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-slate-300">Inspection & Settlement Notes</label>
+            <label className="text-xs font-semibold text-slate-600">Inspection & Settlement Notes</label>
             <Input
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
@@ -135,7 +135,7 @@ export default function TenantCheckoutPage() {
             />
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-800">
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
             <Link href={`/tenants/${tenant?.id}`}>
               <Button type="button" variant="outline" size="sm">Cancel</Button>
             </Link>

@@ -21,7 +21,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Modal } from '@/components/ui/modal';
 import { usePGStore } from '@/lib/store';
-import { formatINR, formatDate, formatPhone } from '@/lib/utils/format';
+import { formatINR, formatDate, formatPhone, getInitials} from '@/lib/utils/format';
 import { Bed } from '@/types/database';
 import { toast } from 'sonner';
 
@@ -55,7 +55,7 @@ export default function RoomDetailPage() {
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
       {/* Top Breadcrumb & Header */}
-      <div className="flex items-center justify-between pb-4 border-b border-slate-800">
+      <div className="flex items-center justify-between pb-4 border-b border-slate-200">
         <div className="flex items-center gap-3">
           <Link href={`/properties/${property?.id}/buildings/${building?.id}`}>
             <Button variant="ghost" size="icon" className="h-9 w-9">
@@ -64,20 +64,20 @@ export default function RoomDetailPage() {
           </Link>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold text-white">Room {room?.room_number}</h1>
+              <h1 className="text-xl font-bold text-slate-900">Room {room?.room_number}</h1>
               <Badge variant="secondary" className="capitalize">{room?.sharing_type} Sharing</Badge>
               {room?.has_ac && <Badge variant="default">AC</Badge>}
               {room?.has_attached_bathroom && <Badge variant="outline">Attached Bath</Badge>}
             </div>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-slate-500 mt-0.5">
               {property?.name} &bull; {building?.name} &bull; Floor {room?.floor}
             </p>
           </div>
         </div>
 
         <div className="text-right">
-          <span className="text-xs text-slate-400">Monthly Rent per Bed</span>
-          <p className="text-lg font-bold text-emerald-400">{formatINR(room?.base_rent || 8500)}</p>
+          <span className="text-xs text-slate-500">Monthly Rent per Bed</span>
+          <p className="text-lg font-bold text-emerald-600">{formatINR(room?.base_rent || 8500)}</p>
         </div>
       </div>
 
@@ -86,26 +86,26 @@ export default function RoomDetailPage() {
         <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 gap-2">
           <div>
             <CardTitle className="text-base flex items-center gap-2">
-              <BedDouble className="h-5 w-5 text-indigo-400" />
+              <BedDouble className="h-5 w-5 text-orange-600" />
               Interactive Bed Layout & Allocation Grid
             </CardTitle>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-500">
               Click any bed card below to inspect occupant, modify status, or onboard a new tenant.
             </p>
           </div>
 
           {/* Color Key */}
-          <div className="flex items-center gap-3 text-xs bg-slate-950 px-3 py-1.5 rounded-xl border border-slate-800 flex-wrap">
-            <span className="flex items-center gap-1.5 text-slate-300">
+          <div className="flex items-center gap-3 text-xs bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200 flex-wrap">
+            <span className="flex items-center gap-1.5 text-slate-600">
               <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" /> Available
             </span>
-            <span className="flex items-center gap-1.5 text-slate-300">
+            <span className="flex items-center gap-1.5 text-slate-600">
               <span className="h-2.5 w-2.5 rounded-full bg-rose-500" /> Occupied
             </span>
-            <span className="flex items-center gap-1.5 text-slate-300">
+            <span className="flex items-center gap-1.5 text-slate-600">
               <span className="h-2.5 w-2.5 rounded-full bg-amber-500" /> Reserved
             </span>
-            <span className="flex items-center gap-1.5 text-slate-300">
+            <span className="flex items-center gap-1.5 text-slate-600">
               <span className="h-2.5 w-2.5 rounded-full bg-zinc-500" /> Maintenance
             </span>
           </div>
@@ -117,10 +117,10 @@ export default function RoomDetailPage() {
               const occupant = tenants.find((t) => t.bed_id === bed.id && t.status === 'active');
 
               const cardStyles = {
-                available: 'border-emerald-500/40 bg-emerald-950/15 hover:border-emerald-400 hover:bg-emerald-950/30 text-emerald-400',
-                occupied: 'border-rose-500/40 bg-rose-950/15 hover:border-rose-400 hover:bg-rose-950/30 text-rose-400',
-                reserved: 'border-amber-500/40 bg-amber-950/15 hover:border-amber-400 hover:bg-amber-950/30 text-amber-400',
-                maintenance: 'border-zinc-700 bg-zinc-900/60 hover:border-zinc-500 text-zinc-400',
+                available: 'border-emerald-500/40 bg-emerald-950/15 hover:border-emerald-400 hover:bg-emerald-100 text-emerald-600',
+                occupied: 'border-rose-500/40 bg-rose-950/15 hover:border-rose-400 hover:bg-rose-100 text-rose-600',
+                reserved: 'border-amber-500/40 bg-amber-950/15 hover:border-amber-400 hover:bg-amber-100 text-amber-600',
+                maintenance: 'border-zinc-700 bg-zinc-900/60 hover:border-zinc-500 text-zinc-500',
               };
 
               const indicatorColors = {
@@ -137,25 +137,25 @@ export default function RoomDetailPage() {
                   className={`p-5 rounded-2xl border cursor-pointer transition-all duration-200 transform hover:-translate-y-1 shadow-lg ${cardStyles[bed.status]}`}
                 >
                   <div className="flex items-center justify-between mb-3">
-                    <span className="text-base font-extrabold text-white tracking-wide">{bed.bed_number}</span>
+                    <span className="text-base font-extrabold text-slate-900 tracking-wide">{bed.bed_number}</span>
                     <span className={`h-3 w-3 rounded-full shadow-sm ${indicatorColors[bed.status]}`} />
                   </div>
 
                   {occupant ? (
                     <div className="space-y-1">
-                      <p className="text-sm font-semibold text-white truncate">{occupant.full_name}</p>
-                      <p className="text-xs text-slate-400 flex items-center gap-1">
+                      <p className="text-sm font-semibold text-slate-900 truncate">{occupant.full_name}</p>
+                      <p className="text-xs text-slate-500 flex items-center gap-1">
                         <Phone className="h-3 w-3" /> {formatPhone(occupant.phone)}
                       </p>
-                      <div className="pt-2 mt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px]">
-                        <span className="text-slate-400">Rent:</span>
-                        <span className="font-bold text-white">{formatINR(occupant.monthly_rent)}</span>
+                      <div className="pt-2 mt-2 border-t border-slate-200 flex items-center justify-between text-[11px]">
+                        <span className="text-slate-500">Rent:</span>
+                        <span className="font-bold text-slate-900">{formatINR(occupant.monthly_rent)}</span>
                       </div>
                     </div>
                   ) : (
                     <div className="py-2 text-center">
                       <span className="text-xs font-semibold capitalize tracking-wide">{bed.status}</span>
-                      <p className="text-[11px] text-slate-400 mt-1">{formatINR(bed.monthly_rent)}/mo</p>
+                      <p className="text-[11px] text-slate-500 mt-1">{formatINR(bed.monthly_rent)}/mo</p>
                     </div>
                   )}
                 </div>
@@ -176,21 +176,21 @@ export default function RoomDetailPage() {
           <div className="space-y-4">
             {/* Occupant Info */}
             {activeTenantForBed ? (
-              <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="h-10 w-10 rounded-full bg-indigo-600/20 text-indigo-400 flex items-center justify-center font-bold text-sm">
-                      {activeTenantForBed.full_name.slice(0, 2).toUpperCase()}
+                    <div className="h-10 w-10 rounded-full bg-orange-600/20 text-orange-600 flex items-center justify-center font-bold text-sm">
+                      {getInitials(activeTenantForBed.full_name)}
                     </div>
                     <div>
-                      <h4 className="text-sm font-bold text-white">{activeTenantForBed.full_name}</h4>
-                      <p className="text-xs text-slate-400">{formatPhone(activeTenantForBed.phone)}</p>
+                      <h4 className="text-sm font-bold text-slate-900">{activeTenantForBed.full_name}</h4>
+                      <p className="text-xs text-slate-500">{formatPhone(activeTenantForBed.phone)}</p>
                     </div>
                   </div>
                   <Badge variant="success">Active Tenant</Badge>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 text-xs pt-2 border-t border-slate-800 text-slate-300">
+                <div className="grid grid-cols-2 gap-2 text-xs pt-2 border-t border-slate-200 text-slate-600">
                   <div>
                     <span className="text-slate-500">Joined:</span> {formatDate(activeTenantForBed.joining_date)}
                   </div>
@@ -199,7 +199,7 @@ export default function RoomDetailPage() {
                   </div>
                   <div>
                     <span className="text-slate-500">Agreement:</span>{' '}
-                    <span className="capitalize text-emerald-400 font-medium">{activeTenantForBed.agreement_status}</span>
+                    <span className="capitalize text-emerald-600 font-medium">{activeTenantForBed.agreement_status}</span>
                   </div>
                   <div>
                     <span className="text-slate-500">ID Proof:</span> {activeTenantForBed.id_proof_type || 'Aadhaar'}
@@ -215,13 +215,13 @@ export default function RoomDetailPage() {
                 </div>
               </div>
             ) : (
-              <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 text-center space-y-3">
-                <div className="h-12 w-12 rounded-full bg-emerald-500/10 text-emerald-400 flex items-center justify-center mx-auto">
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-center space-y-3">
+                <div className="h-12 w-12 rounded-full bg-emerald-500/10 text-emerald-600 flex items-center justify-center mx-auto">
                   <BedDouble className="h-6 w-6" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-white">This Bed is Currently Unoccupied</h4>
-                  <p className="text-xs text-slate-400 mt-0.5">Ready for new tenant check-in</p>
+                  <h4 className="text-sm font-bold text-slate-900">This Bed is Currently Unoccupied</h4>
+                  <p className="text-xs text-slate-500 mt-0.5">Ready for new tenant check-in</p>
                 </div>
                 <Button
                   size="sm"
@@ -230,7 +230,7 @@ export default function RoomDetailPage() {
                       `/tenants/new?bedId=${selectedBed.id}&roomId=${room?.id}&buildingId=${building?.id}&propertyId=${property?.id}`
                     );
                   }}
-                  className="bg-indigo-600 hover:bg-indigo-500 text-xs gap-1.5"
+                  className="bg-orange-600 hover:bg-orange-500 text-xs gap-1.5"
                 >
                   <UserPlus className="h-4 w-4" /> Onboard Tenant into this Bed
                 </Button>
@@ -239,7 +239,7 @@ export default function RoomDetailPage() {
 
             {/* Quick Status Toggles */}
             <div className="pt-2">
-              <label className="text-xs font-semibold text-slate-400 mb-2 block">Set Bed Allocation Status</label>
+              <label className="text-xs font-semibold text-slate-500 mb-2 block">Set Bed Allocation Status</label>
               <div className="grid grid-cols-4 gap-2">
                 {(['available', 'occupied', 'reserved', 'maintenance'] as const).map((st) => (
                   <button
@@ -247,8 +247,8 @@ export default function RoomDetailPage() {
                     onClick={() => handleStatusChange(st)}
                     className={`py-2 px-2 text-xs rounded-lg font-medium border capitalize transition-all ${
                       selectedBed.status === st
-                        ? 'border-indigo-500 bg-indigo-600/20 text-indigo-300'
-                        : 'border-slate-800 bg-slate-950 text-slate-400 hover:border-slate-700'
+                        ? 'border-orange-500 bg-orange-600/20 text-orange-600'
+                        : 'border-slate-200 bg-slate-50 text-slate-500 hover:border-slate-300'
                     }`}
                   >
                     {st}

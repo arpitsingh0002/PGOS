@@ -58,19 +58,19 @@ export default function NewComplaintPage() {
           </Button>
         </Link>
         <div>
-          <h1 className="text-xl font-bold text-white tracking-tight">Log Maintenance Ticket</h1>
-          <p className="text-xs text-slate-400">Assign issues to maintenance staff and monitor SLA</p>
+          <h1 className="text-xl font-bold text-slate-900 tracking-tight">Log Maintenance Ticket</h1>
+          <p className="text-xs text-slate-500">Assign issues to maintenance staff and monitor SLA</p>
         </div>
       </div>
 
       <Card className="glass-card">
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-slate-300">Resident / Tenant *</label>
+            <label className="text-xs font-semibold text-slate-600">Resident / Tenant *</label>
             <select
               value={tenantId}
               onChange={(e) => setTenantId(e.target.value)}
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:outline-none"
+              className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:outline-none"
             >
               {tenants.map((t) => (
                 <option key={t.id} value={t.id}>
@@ -82,11 +82,11 @@ export default function NewComplaintPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-slate-300">Category *</label>
+              <label className="text-xs font-semibold text-slate-600">Category *</label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:outline-none"
+                className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:outline-none"
               >
                 <option value="Plumbing">Plumbing</option>
                 <option value="Electrical">Electrical</option>
@@ -99,11 +99,11 @@ export default function NewComplaintPage() {
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-slate-300">Priority Level *</label>
+              <label className="text-xs font-semibold text-slate-600">Priority Level *</label>
               <select
                 value={priority}
                 onChange={(e) => setPriority(e.target.value as any)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:outline-none"
+                className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:outline-none"
               >
                 <option value="low">Low (Within 48h)</option>
                 <option value="medium">Medium (Within 24h)</option>
@@ -114,7 +114,7 @@ export default function NewComplaintPage() {
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-slate-300">Ticket Title *</label>
+            <label className="text-xs font-semibold text-slate-600">Ticket Title *</label>
             <Input
               required
               placeholder="e.g. Geyser tripping circuit breaker"
@@ -124,23 +124,23 @@ export default function NewComplaintPage() {
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-slate-300">Detailed Description *</label>
+            <label className="text-xs font-semibold text-slate-600">Detailed Description *</label>
             <textarea
               required
               rows={3}
               placeholder="Describe the issue observed in detail..."
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-sm text-white placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none"
+              className="w-full rounded-xl border border-slate-300 bg-slate-50 p-3 text-sm text-slate-900 placeholder:text-slate-500 focus:border-orange-500 focus:outline-none"
             />
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-slate-300">Assign Maintenance Staff (Optional)</label>
+            <label className="text-xs font-semibold text-slate-600">Assign Maintenance Staff (Optional)</label>
             <select
               value={assignedStaffId}
               onChange={(e) => setAssignedStaffId(e.target.value)}
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:outline-none"
+              className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:outline-none"
             >
               <option value="">Leave Unassigned (New Queue)</option>
               {staff.map((s) => (
@@ -151,11 +151,11 @@ export default function NewComplaintPage() {
             </select>
           </div>
 
-          <div className="pt-4 flex items-center justify-end gap-3 border-t border-slate-800">
+          <div className="pt-4 flex items-center justify-end gap-3 border-t border-slate-200">
             <Link href="/complaints">
               <Button type="button" variant="outline" size="sm">Cancel</Button>
             </Link>
-            <Button type="submit" size="sm" className="bg-indigo-600 hover:bg-indigo-500 gap-1.5 shadow-lg shadow-indigo-600/25">
+            <Button type="submit" size="sm" className="bg-orange-600 hover:bg-orange-500 gap-1.5 shadow-lg shadow-orange-600/25">
               <Check className="h-4 w-4" /> Create Ticket
             </Button>
           </div>

@@ -133,15 +133,17 @@ BEGIN
   INSERT INTO payments (property_id, tenant_id, amount, payment_type, for_month, status, payment_mode, receipt_number)
   VALUES
     (v_prop1_id, v_tenant1_id, 8500, 'rent', '2025-03', 'paid', 'UPI', 'RCP-202503-01044'),
-    (v_prop1_id, v_tenant2_id, 8500, 'rent', '2025-03', 'paid', 'UPI', 'RCP-202503-01045')
+    (v_prop1_id, v_tenant2_id, 8500, 'rent', '2025-03', 'paid', 'UPI', 'RCP-202503-01045'),
+    (v_prop1_id, v_tenant1_id, 8500, 'rent', '2025-04', 'paid', 'UPI', 'RCP-202504-01046'),
+    (v_prop1_id, v_tenant2_id, 8500, 'rent', '2025-04', 'paid', 'UPI', 'RCP-202504-01047')
   ON CONFLICT DO NOTHING;
 
   -- 10. INSERT EXPENSES
   INSERT INTO expenses (property_id, building_id, category, amount, description, vendor_name)
   VALUES
-    (v_prop1_id, v_bld1_id, 'Groceries', 28500, 'March Week 1 bulk pantry staples, dairy and vegetables', 'Metro Cash & Carry'),
-    (v_prop1_id, v_bld1_id, 'Wi-Fi', 4800, 'Airtel Broadband 1Gbps Commercial Fiber - Dual Line', 'Airtel India'),
-    (v_prop1_id, v_bld1_id, 'Electricity', 18450, 'Bescom Monthly Commercial Power Tariff', 'BESCOM')
+    (v_prop1_id, v_bld1_id, 'Groceries', 12400, 'March Week 1 bulk pantry staples, dairy and vegetables', 'Metro Cash & Carry'),
+    (v_prop1_id, v_bld1_id, 'Wi-Fi', 3100, 'Airtel Broadband 1Gbps Commercial Fiber - Dual Line', 'Airtel India'),
+    (v_prop1_id, v_bld1_id, 'Electricity', 9600, 'Bescom Monthly Commercial Power Tariff', 'BESCOM')
   ON CONFLICT DO NOTHING;
 
   -- 11. INSERT COMPLAINTS

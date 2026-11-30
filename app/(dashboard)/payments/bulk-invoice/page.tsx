@@ -60,23 +60,23 @@ export default function BulkInvoicePage() {
           </Button>
         </Link>
         <div>
-          <h1 className="text-xl font-bold text-white tracking-tight">Bulk Invoice Generation</h1>
-          <p className="text-xs text-slate-400">Generate monthly rent dues for all occupied beds in 1-click</p>
+          <h1 className="text-xl font-bold text-slate-900 tracking-tight">Bulk Invoice Generation</h1>
+          <p className="text-xs text-slate-500">Generate monthly rent dues for all occupied beds in 1-click</p>
         </div>
       </div>
 
       <Card className="glass-card">
         <CardHeader>
-          <CardTitle className="text-sm font-semibold text-white">Select Cycle & Branch</CardTitle>
+          <CardTitle className="text-sm font-semibold text-slate-900">Select Cycle & Branch</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-slate-300">Property / Branch</label>
+              <label className="text-xs font-semibold text-slate-600">Property / Branch</label>
               <select
                 value={selectedPropId}
                 onChange={(e) => setSelectedPropId(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:outline-none"
+                className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:outline-none"
               >
                 {properties.map((p) => (
                   <option key={p.id} value={p.id}>{p.name}</option>
@@ -85,41 +85,41 @@ export default function BulkInvoicePage() {
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-slate-300">Billing Month Cycle</label>
+              <label className="text-xs font-semibold text-slate-600">Billing Month Cycle</label>
               <input
                 type="month"
                 value={targetMonth}
                 onChange={(e) => setTargetMonth(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:outline-none"
+                className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:outline-none"
               />
             </div>
           </div>
 
           {/* Invoice Preview */}
-          <div className="pt-4 border-t border-slate-800 space-y-3">
+          <div className="pt-4 border-t border-slate-200 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                 Occupied Beds Ready to Invoice ({activeTenants.length})
               </span>
-              <span className="text-xs font-bold text-emerald-400">
+              <span className="text-xs font-bold text-emerald-600">
                 Total: {formatINR(totalInvoiceAmount)}
               </span>
             </div>
 
-            <div className="rounded-xl border border-slate-800 bg-slate-950/60 max-h-60 overflow-y-auto divide-y divide-slate-800/80">
+            <div className="rounded-xl border border-slate-200 bg-slate-100 max-h-60 overflow-y-auto divide-y divide-slate-200/80">
               {activeTenants.map((t) => (
                 <div key={t.id} className="p-3 flex items-center justify-between text-xs">
                   <div>
-                    <p className="font-semibold text-white">{t.full_name}</p>
-                    <p className="text-[11px] text-slate-400">{t.room_number} &bull; {t.bed_number}</p>
+                    <p className="font-semibold text-slate-900">{t.full_name}</p>
+                    <p className="text-[11px] text-slate-500">{t.room_number} &bull; {t.bed_number}</p>
                   </div>
-                  <span className="font-bold text-white">{formatINR(t.monthly_rent)}</span>
+                  <span className="font-bold text-slate-900">{formatINR(t.monthly_rent)}</span>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="pt-4 flex items-center justify-end gap-3 border-t border-slate-800">
+          <div className="pt-4 flex items-center justify-end gap-3 border-t border-slate-200">
             <Link href="/payments">
               <Button type="button" variant="outline" size="sm">Cancel</Button>
             </Link>
@@ -128,7 +128,7 @@ export default function BulkInvoicePage() {
               onClick={handleGenerateInvoices}
               disabled={isGenerated || activeTenants.length === 0}
               size="sm"
-              className="bg-indigo-600 hover:bg-indigo-500 gap-1.5 shadow-lg shadow-indigo-600/25"
+              className="bg-orange-600 hover:bg-orange-500 gap-1.5 shadow-lg shadow-orange-600/25"
             >
               <Check className="h-4 w-4" />
               {isGenerated ? 'Invoices Created!' : `Confirm & Generate (${activeTenants.length} Invoices)`}

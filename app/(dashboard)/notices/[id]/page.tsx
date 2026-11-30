@@ -19,15 +19,15 @@ export default function NoticeDetailPage() {
 
   return (
     <div className="max-w-3xl mx-auto space-y-6 animate-in fade-in duration-300">
-      <div className="flex items-center gap-3 pb-2 border-b border-slate-800">
+      <div className="flex items-center gap-3 pb-2 border-b border-slate-200">
         <Link href="/notices">
           <Button variant="ghost" size="icon" className="h-9 w-9">
             <ArrowLeft className="h-4 w-4" />
           </Button>
         </Link>
         <div>
-          <h1 className="text-xl font-bold text-white tracking-tight">{notice?.title}</h1>
-          <p className="text-xs text-slate-400">Published on {formatDate(notice?.created_at)}</p>
+          <h1 className="text-xl font-bold text-slate-900 tracking-tight">{notice?.title}</h1>
+          <p className="text-xs text-slate-500">Published on {formatDate(notice?.created_at)}</p>
         </div>
       </div>
 
@@ -38,7 +38,7 @@ export default function NoticeDetailPage() {
             <Badge variant="secondary">Target: {notice?.target} Residents</Badge>
           </div>
 
-          <p className="text-sm text-slate-200 leading-relaxed p-4 rounded-xl bg-slate-950 border border-slate-800">
+          <p className="text-sm text-slate-700 leading-relaxed p-4 rounded-xl bg-slate-50 border border-slate-200">
             {notice?.content}
           </p>
         </div>
@@ -47,21 +47,21 @@ export default function NoticeDetailPage() {
       {/* Read Receipts Table */}
       <Card className="glass-card">
         <CardHeader className="pb-3 flex flex-row items-center justify-between">
-          <CardTitle className="text-sm font-semibold text-white flex items-center gap-2">
-            <Eye className="h-4 w-4 text-emerald-400" />
+          <CardTitle className="text-sm font-semibold text-slate-900 flex items-center gap-2">
+            <Eye className="h-4 w-4 text-emerald-600" />
             Resident Read Receipts
           </CardTitle>
-          <span className="text-xs text-emerald-400 font-bold">14 of 15 Confirmed Read</span>
+          <span className="text-xs text-emerald-600 font-bold">14 of 15 Confirmed Read</span>
         </CardHeader>
         <CardContent>
-          <div className="divide-y divide-slate-800/80">
+          <div className="divide-y divide-slate-200/80">
             {tenants.map((t) => (
               <div key={t.id} className="py-2.5 flex items-center justify-between text-xs">
                 <div>
-                  <p className="font-semibold text-white">{t.full_name}</p>
-                  <p className="text-[11px] text-slate-400">{t.room_number || 'Room 101'}</p>
+                  <p className="font-semibold text-slate-900">{t.full_name}</p>
+                  <p className="text-[11px] text-slate-500">{t.room_number || 'Room 101'}</p>
                 </div>
-                <span className="flex items-center gap-1 text-emerald-400 text-[11px]">
+                <span className="flex items-center gap-1 text-emerald-600 text-[11px]">
                   <CheckCircle2 className="h-3.5 w-3.5" /> Read
                 </span>
               </div>

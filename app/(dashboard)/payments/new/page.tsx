@@ -69,19 +69,19 @@ function PaymentFormContent() {
           </Button>
         </Link>
         <div>
-          <h1 className="text-xl font-bold text-white tracking-tight">Record Rent or Utility Payment</h1>
-          <p className="text-xs text-slate-400">Issue an instant digital receipt and update tenant ledger</p>
+          <h1 className="text-xl font-bold text-slate-900 tracking-tight">Record Rent or Utility Payment</h1>
+          <p className="text-xs text-slate-500">Issue an instant digital receipt and update tenant ledger</p>
         </div>
       </div>
 
       <Card className="glass-card">
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-slate-300">Resident / Tenant *</label>
+            <label className="text-xs font-semibold text-slate-600">Resident / Tenant *</label>
             <select
               value={tenantId}
               onChange={(e) => setTenantId(e.target.value)}
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:outline-none"
+              className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:outline-none"
             >
               {tenants.map((t) => (
                 <option key={t.id} value={t.id}>
@@ -93,7 +93,7 @@ function PaymentFormContent() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-slate-300">Amount Received (₹) *</label>
+              <label className="text-xs font-semibold text-slate-600">Amount Received (₹) *</label>
               <Input
                 type="number"
                 required
@@ -102,11 +102,11 @@ function PaymentFormContent() {
               />
             </div>
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-slate-300">Payment Category</label>
+              <label className="text-xs font-semibold text-slate-600">Payment Category</label>
               <select
                 value={paymentType}
                 onChange={(e) => setPaymentType(e.target.value as any)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:outline-none"
+                className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:outline-none"
               >
                 <option value="rent">Monthly Rent</option>
                 <option value="electricity">Electricity Submeter</option>
@@ -119,7 +119,7 @@ function PaymentFormContent() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-slate-300">Billing Month (YYYY-MM)</label>
+              <label className="text-xs font-semibold text-slate-600">Billing Month (YYYY-MM)</label>
               <Input
                 value={forMonth}
                 onChange={(e) => setForMonth(e.target.value)}
@@ -127,7 +127,7 @@ function PaymentFormContent() {
               />
             </div>
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-slate-300">Payment Date</label>
+              <label className="text-xs font-semibold text-slate-600">Payment Date</label>
               <Input
                 type="date"
                 value={paymentDate}
@@ -138,11 +138,11 @@ function PaymentFormContent() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-slate-300">Payment Mode</label>
+              <label className="text-xs font-semibold text-slate-600">Payment Mode</label>
               <select
                 value={paymentMode}
                 onChange={(e) => setPaymentMode(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:outline-none"
+                className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:outline-none"
               >
                 <option value="UPI (GPay / PhonePe / Paytm)">UPI (GPay / PhonePe / Paytm)</option>
                 <option value="Net Banking / NEFT / IMPS">Net Banking / NEFT / IMPS</option>
@@ -151,7 +151,7 @@ function PaymentFormContent() {
               </select>
             </div>
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-slate-300">UTR / Transaction Ref Number</label>
+              <label className="text-xs font-semibold text-slate-600">UTR / Transaction Ref Number</label>
               <Input
                 placeholder="e.g. 481920381029"
                 value={transactionRef}
@@ -161,7 +161,7 @@ function PaymentFormContent() {
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-slate-300">Internal Notes</label>
+            <label className="text-xs font-semibold text-slate-600">Internal Notes</label>
             <Input
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
@@ -169,11 +169,11 @@ function PaymentFormContent() {
             />
           </div>
 
-          <div className="pt-4 flex items-center justify-end gap-3 border-t border-slate-800">
+          <div className="pt-4 flex items-center justify-end gap-3 border-t border-slate-200">
             <Link href="/payments">
               <Button type="button" variant="outline" size="sm">Cancel</Button>
             </Link>
-            <Button type="submit" size="sm" className="bg-indigo-600 hover:bg-indigo-500 gap-1.5 shadow-lg shadow-indigo-600/25">
+            <Button type="submit" size="sm" className="bg-orange-600 hover:bg-orange-500 gap-1.5 shadow-lg shadow-orange-600/25">
               <Check className="h-4 w-4" /> Issue Verified Receipt
             </Button>
           </div>
@@ -186,7 +186,7 @@ function PaymentFormContent() {
 
 export default function NewPaymentPage() {
   return (
-    <React.Suspense fallback={<div className="p-8 text-center text-xs text-slate-400">Loading payment form...</div>}>
+    <React.Suspense fallback={<div className="p-8 text-center text-xs text-slate-500">Loading payment form...</div>}>
       <PaymentFormContent />
     </React.Suspense>
   );

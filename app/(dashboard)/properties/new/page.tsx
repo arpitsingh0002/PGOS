@@ -49,15 +49,15 @@ export default function NewPropertyPage() {
           </Button>
         </Link>
         <div>
-          <h1 className="text-xl font-bold text-white tracking-tight">Add New Property Branch</h1>
-          <p className="text-xs text-slate-400">Expand your portfolio with a new PG, Hostel or Co-living facility</p>
+          <h1 className="text-xl font-bold text-slate-900 tracking-tight">Add New Property Branch</h1>
+          <p className="text-xs text-slate-500">Expand your portfolio with a new PG, Hostel or Co-living facility</p>
         </div>
       </div>
 
       <Card className="glass-card">
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-300">Property / PG Name *</label>
+            <label className="text-xs font-semibold text-slate-600">Property / PG Name *</label>
             <Input
               required
               placeholder="e.g. Zen Stays Premium PG"
@@ -67,7 +67,7 @@ export default function NewPropertyPage() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-300">Full Street Address *</label>
+            <label className="text-xs font-semibold text-slate-600">Full Street Address *</label>
             <Input
               required
               placeholder="e.g. 12th Main, 4th Block, Koramangala"
@@ -78,7 +78,7 @@ export default function NewPropertyPage() {
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-300">City *</label>
+              <label className="text-xs font-semibold text-slate-600">City *</label>
               <Input
                 required
                 placeholder="e.g. Bengaluru"
@@ -87,7 +87,7 @@ export default function NewPropertyPage() {
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-300">State</label>
+              <label className="text-xs font-semibold text-slate-600">State</label>
               <Input
                 placeholder="e.g. Karnataka"
                 value={formData.state}
@@ -98,7 +98,7 @@ export default function NewPropertyPage() {
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-300">Pincode</label>
+              <label className="text-xs font-semibold text-slate-600">Pincode</label>
               <Input
                 placeholder="560034"
                 value={formData.pincode}
@@ -106,7 +106,7 @@ export default function NewPropertyPage() {
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-300">Contact Phone</label>
+              <label className="text-xs font-semibold text-slate-600">Contact Phone</label>
               <Input
                 placeholder="9876543210"
                 value={formData.contact_phone}
@@ -116,7 +116,7 @@ export default function NewPropertyPage() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-300">Cover Image URL</label>
+            <label className="text-xs font-semibold text-slate-600">Cover Image URL</label>
             <Input
               placeholder="https://..."
               value={formData.cover_image}
@@ -124,11 +124,11 @@ export default function NewPropertyPage() {
             />
           </div>
 
-          <div className="pt-4 flex items-center justify-end gap-3 border-t border-slate-800">
+          <div className="pt-4 flex items-center justify-end gap-3 border-t border-slate-200">
             <Link href="/properties">
               <Button type="button" variant="outline" size="sm">Cancel</Button>
             </Link>
-            <Button type="submit" size="sm" className="bg-indigo-600 hover:bg-indigo-500 gap-1.5">
+            <Button type="submit" size="sm" className="bg-orange-600 hover:bg-orange-500 gap-1.5">
               <Check className="h-4 w-4" /> Save Property
             </Button>
           </div>

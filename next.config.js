@@ -18,6 +18,15 @@ const nextConfig = {
   experimental: {
     optimizePackageImports: ['lucide-react', 'recharts', 'date-fns', 'clsx'],
   },
+  async redirects() {
+    return [
+      {
+        source: '/tenant-app',
+        destination: '/tenant/dashboard',
+        permanent: false,
+      },
+    ];
+  },
 };
 
 module.exports = nextConfig;

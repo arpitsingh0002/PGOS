@@ -63,20 +63,20 @@ export default function PublicPropertyPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
+    <div className="min-h-screen bg-slate-50 text-slate-900">
       {/* Public Navbar */}
-      <nav className="h-16 border-b border-slate-800 bg-slate-950/80 backdrop-blur-xl px-6 max-w-6xl mx-auto flex items-center justify-between sticky top-0 z-40">
+      <nav className="h-16 border-b border-slate-200 bg-white/80 backdrop-blur-xl px-6 max-w-6xl mx-auto flex items-center justify-between sticky top-0 z-40">
         <Link href="/" className="flex items-center gap-2">
-          <div className="h-8 w-8 rounded-lg bg-indigo-600 flex items-center justify-center font-bold text-white text-xs">
+          <div className="h-8 w-8 rounded-lg bg-orange-600 flex items-center justify-center font-bold text-white text-xs">
             PG
           </div>
-          <span className="font-bold text-white text-sm">PGOS Verified Stays</span>
+          <span className="font-bold text-slate-900 text-sm">PGOS Verified Stays</span>
         </Link>
 
         <div className="flex items-center gap-3">
           <a href={`tel:${property?.contact_phone || '9876543210'}`}>
             <Button size="sm" variant="outline" className="text-xs gap-1.5">
-              <Phone className="h-3.5 w-3.5 text-emerald-400" /> Call Caretaker
+              <Phone className="h-3.5 w-3.5 text-emerald-600" /> Call Caretaker
             </Button>
           </a>
         </div>
@@ -85,7 +85,7 @@ export default function PublicPropertyPage() {
       {/* Main Listing View */}
       <main className="max-w-6xl mx-auto p-6 space-y-8">
         {/* Cover Photo Banner */}
-        <div className="h-72 sm:h-96 w-full rounded-3xl overflow-hidden relative border border-slate-800 shadow-2xl">
+        <div className="h-72 sm:h-96 w-full rounded-3xl overflow-hidden relative border border-slate-200 shadow-2xl">
           <img
             src={property?.cover_image || 'https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=1200&q=80'}
             alt={property?.name}
@@ -97,22 +97,22 @@ export default function PublicPropertyPage() {
             <div>
               <div className="flex items-center gap-2 mb-2">
                 <Badge variant="success">Verified Quality PG</Badge>
-                <span className="text-xs bg-slate-900/80 backdrop-blur-md px-2.5 py-0.5 rounded-full text-slate-300 border border-slate-700">
+                <span className="text-xs bg-white backdrop-blur-md px-2.5 py-0.5 rounded-full text-slate-600 border border-slate-300">
                   {property?.city}
                 </span>
               </div>
-              <h1 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
+              <h1 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight drop-shadow">
                 {property?.name}
               </h1>
-              <p className="text-xs sm:text-sm text-slate-300 flex items-center gap-1.5 mt-1">
-                <MapPin className="h-4 w-4 text-indigo-400 flex-shrink-0" />
+              <p className="text-xs sm:text-sm text-white/85 flex items-center gap-1.5 mt-1">
+                <MapPin className="h-4 w-4 text-orange-600 flex-shrink-0" />
                 {property?.address}, {property?.city}, {property?.state}
               </p>
             </div>
 
-            <div className="bg-slate-950/80 backdrop-blur-xl p-3.5 rounded-2xl border border-slate-800 text-right">
-              <span className="text-[10px] text-slate-400 uppercase font-semibold">Rent Starting From</span>
-              <p className="text-xl font-black text-emerald-400">₹6,500 <span className="text-xs font-normal text-slate-400">/mo</span></p>
+            <div className="bg-white/80 backdrop-blur-xl p-3.5 rounded-2xl border border-slate-200 text-right">
+              <span className="text-[10px] text-slate-500 uppercase font-semibold">Rent Starting From</span>
+              <p className="text-xl font-black text-emerald-600">₹6,500 <span className="text-xs font-normal text-slate-500">/mo</span></p>
             </div>
           </div>
         </div>
@@ -123,43 +123,43 @@ export default function PublicPropertyPage() {
           <div className="lg:col-span-2 space-y-8">
             {/* Sharing Configurations */}
             <div>
-              <h2 className="text-lg font-bold text-white mb-3">Available Room Sharing Configurations</h2>
+              <h2 className="text-lg font-bold text-slate-900 mb-3">Available Room Sharing Configurations</h2>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="p-4 rounded-2xl glass-card border border-slate-800 space-y-2">
-                  <span className="text-xs font-semibold text-slate-400 uppercase">Single Occupancy</span>
-                  <p className="text-lg font-extrabold text-white">₹14,500 <span className="text-xs text-slate-500 font-normal">/bed</span></p>
-                  <p className="text-[11px] text-slate-400">Private room, attached bathroom & AC</p>
+                <div className="p-4 rounded-2xl glass-card border border-slate-200 space-y-2">
+                  <span className="text-xs font-semibold text-slate-500 uppercase">Single Occupancy</span>
+                  <p className="text-lg font-extrabold text-slate-900">₹14,500 <span className="text-xs text-slate-500 font-normal">/bed</span></p>
+                  <p className="text-[11px] text-slate-500">Private room, attached bathroom & AC</p>
                 </div>
 
-                <div className="p-4 rounded-2xl glass-card border border-indigo-500/40 bg-indigo-950/20 space-y-2">
+                <div className="p-4 rounded-2xl glass-card border border-orange-500/40 bg-orange-100 space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-indigo-300 uppercase">Double Sharing</span>
-                    <span className="text-[9px] font-bold bg-indigo-600 text-white px-1.5 py-0.5 rounded">Popular</span>
+                    <span className="text-xs font-semibold text-orange-600 uppercase">Double Sharing</span>
+                    <span className="text-[9px] font-bold bg-orange-600 text-white px-1.5 py-0.5 rounded">Popular</span>
                   </div>
-                  <p className="text-lg font-extrabold text-white">₹9,500 <span className="text-xs text-slate-500 font-normal">/bed</span></p>
-                  <p className="text-[11px] text-slate-300">Spacious twin sharing, separate wardrobes</p>
+                  <p className="text-lg font-extrabold text-slate-900">₹9,500 <span className="text-xs text-slate-500 font-normal">/bed</span></p>
+                  <p className="text-[11px] text-slate-600">Spacious twin sharing, separate wardrobes</p>
                 </div>
 
-                <div className="p-4 rounded-2xl glass-card border border-slate-800 space-y-2">
-                  <span className="text-xs font-semibold text-slate-400 uppercase">Triple Sharing</span>
-                  <p className="text-lg font-extrabold text-white">₹7,500 <span className="text-xs text-slate-500 font-normal">/bed</span></p>
-                  <p className="text-[11px] text-slate-400">Budget friendly, study tables included</p>
+                <div className="p-4 rounded-2xl glass-card border border-slate-200 space-y-2">
+                  <span className="text-xs font-semibold text-slate-500 uppercase">Triple Sharing</span>
+                  <p className="text-lg font-extrabold text-slate-900">₹7,500 <span className="text-xs text-slate-500 font-normal">/bed</span></p>
+                  <p className="text-[11px] text-slate-500">Budget friendly, study tables included</p>
                 </div>
               </div>
             </div>
 
             {/* Amenities Included */}
             <div>
-              <h2 className="text-lg font-bold text-white mb-3">Included Living Amenities</h2>
+              <h2 className="text-lg font-bold text-slate-900 mb-3">Included Living Amenities</h2>
               <div className="grid grid-cols-2 gap-3">
                 {amenities.map((item) => {
                   const Icon = item.icon;
                   return (
-                    <div key={item.name} className="p-3.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center gap-3">
-                      <div className="h-8 w-8 rounded-lg bg-indigo-500/10 text-indigo-400 flex items-center justify-center flex-shrink-0">
+                    <div key={item.name} className="p-3.5 rounded-xl bg-white border border-slate-200 flex items-center gap-3">
+                      <div className="h-8 w-8 rounded-lg bg-orange-500/10 text-orange-600 flex items-center justify-center flex-shrink-0">
                         <Icon className="h-4 w-4" />
                       </div>
-                      <span className="text-xs font-semibold text-slate-200">{item.name}</span>
+                      <span className="text-xs font-semibold text-slate-700">{item.name}</span>
                     </div>
                   );
                 })}
@@ -169,26 +169,26 @@ export default function PublicPropertyPage() {
 
           {/* Right Lead Capture Box */}
           <div className="lg:col-span-1">
-            <Card className="glass-card sticky top-24 border-indigo-500/30">
+            <Card className="glass-card sticky top-24 border-orange-500/30">
               <CardHeader className="pb-3">
-                <CardTitle className="text-base text-white">Schedule Free PG Visit</CardTitle>
-                <p className="text-xs text-slate-400">Experience the rooms, food, and facilities in person</p>
+                <CardTitle className="text-base text-slate-900">Schedule Free PG Visit</CardTitle>
+                <p className="text-xs text-slate-500">Experience the rooms, food, and facilities in person</p>
               </CardHeader>
               <CardContent>
                 {isBooked ? (
                   <div className="text-center py-6 space-y-3">
-                    <div className="h-12 w-12 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto">
+                    <div className="h-12 w-12 rounded-full bg-emerald-500/20 text-emerald-600 flex items-center justify-center mx-auto">
                       <Check className="h-6 w-6" />
                     </div>
-                    <h3 className="text-sm font-bold text-white">Visit Scheduled!</h3>
-                    <p className="text-xs text-slate-400">
+                    <h3 className="text-sm font-bold text-slate-900">Visit Scheduled!</h3>
+                    <p className="text-xs text-slate-500">
                       Our property warden will WhatsApp you the exact Google Maps location pin.
                     </p>
                   </div>
                 ) : (
                   <form onSubmit={handleInquirySubmit} className="space-y-3.5">
                     <div className="space-y-1">
-                      <label className="text-xs font-semibold text-slate-300">Your Full Name *</label>
+                      <label className="text-xs font-semibold text-slate-600">Your Full Name *</label>
                       <Input
                         required
                         placeholder="e.g. Rahul Sharma"
@@ -198,7 +198,7 @@ export default function PublicPropertyPage() {
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-xs font-semibold text-slate-300">WhatsApp Mobile Number *</label>
+                      <label className="text-xs font-semibold text-slate-600">WhatsApp Mobile Number *</label>
                       <Input
                         required
                         placeholder="9876543210"
@@ -208,11 +208,11 @@ export default function PublicPropertyPage() {
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-xs font-semibold text-slate-300">Sharing Preference</label>
+                      <label className="text-xs font-semibold text-slate-600">Sharing Preference</label>
                       <select
                         value={inquirySharing}
                         onChange={(e) => setInquirySharing(e.target.value)}
-                        className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:outline-none"
+                        className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:outline-none"
                       >
                         <option value="Single Room">Single Room (Private)</option>
                         <option value="Double Sharing">Double Sharing</option>
@@ -221,7 +221,7 @@ export default function PublicPropertyPage() {
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-xs font-semibold text-slate-300">Preferred Visit Date</label>
+                      <label className="text-xs font-semibold text-slate-600">Preferred Visit Date</label>
                       <Input
                         type="date"
                         value={visitDate}
@@ -229,7 +229,7 @@ export default function PublicPropertyPage() {
                       />
                     </div>
 
-                    <Button type="submit" className="w-full bg-indigo-600 hover:bg-indigo-500 text-xs font-bold gap-1.5 shadow-lg shadow-indigo-600/25 mt-2">
+                    <Button type="submit" className="w-full bg-orange-600 hover:bg-orange-500 text-xs font-bold gap-1.5 shadow-lg shadow-orange-600/25 mt-2">
                       Confirm Visit Slot <ArrowRight className="h-3.5 w-3.5" />
                     </Button>
                   </form>

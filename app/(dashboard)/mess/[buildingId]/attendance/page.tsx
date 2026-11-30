@@ -49,7 +49,7 @@ export default function MessAttendancePage() {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
         <div className="flex items-center gap-3">
           <Link href={`/mess/${building?.id}`}>
             <Button variant="ghost" size="icon" className="h-9 w-9">
@@ -57,10 +57,10 @@ export default function MessAttendancePage() {
             </Button>
           </Link>
           <div>
-            <h1 className="text-xl font-bold text-white tracking-tight">
+            <h1 className="text-xl font-bold text-slate-900 tracking-tight">
               Daily Mess Attendance — {building?.name}
             </h1>
-            <p className="text-xs text-slate-400">Headcount tracking to minimize kitchen food wastage</p>
+            <p className="text-xs text-slate-500">Headcount tracking to minimize kitchen food wastage</p>
           </div>
         </div>
 
@@ -69,9 +69,9 @@ export default function MessAttendancePage() {
             type="date"
             value={date}
             onChange={(e) => setDate(e.target.value)}
-            className="rounded-xl border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs text-white focus:outline-none"
+            className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-900 focus:outline-none"
           />
-          <Button size="sm" onClick={handleSave} className="bg-indigo-600 hover:bg-indigo-500 gap-1.5 text-xs shadow-md shadow-indigo-600/20">
+          <Button size="sm" onClick={handleSave} className="bg-orange-600 hover:bg-orange-500 gap-1.5 text-xs shadow-md shadow-orange-600/20">
             <Check className="h-4 w-4" /> Save Attendance
           </Button>
         </div>
@@ -80,24 +80,24 @@ export default function MessAttendancePage() {
       {/* Headcount Metrics */}
       <div className="grid grid-cols-3 gap-4 text-center">
         <Card className="glass-card">
-          <span className="text-xs text-amber-400 font-semibold uppercase">Breakfast Count</span>
-          <p className="text-2xl font-bold text-white mt-1">{breakfastCount} / {bldTenants.length}</p>
+          <span className="text-xs text-amber-600 font-semibold uppercase">Breakfast Count</span>
+          <p className="text-2xl font-bold text-slate-900 mt-1">{breakfastCount} / {bldTenants.length}</p>
         </Card>
         <Card className="glass-card">
-          <span className="text-xs text-emerald-400 font-semibold uppercase">Lunch Count</span>
-          <p className="text-2xl font-bold text-white mt-1">{lunchCount} / {bldTenants.length}</p>
+          <span className="text-xs text-emerald-600 font-semibold uppercase">Lunch Count</span>
+          <p className="text-2xl font-bold text-slate-900 mt-1">{lunchCount} / {bldTenants.length}</p>
         </Card>
         <Card className="glass-card">
-          <span className="text-xs text-cyan-400 font-semibold uppercase">Dinner Count</span>
-          <p className="text-2xl font-bold text-white mt-1">{dinnerCount} / {bldTenants.length}</p>
+          <span className="text-xs text-orange-600 font-semibold uppercase">Dinner Count</span>
+          <p className="text-2xl font-bold text-slate-900 mt-1">{dinnerCount} / {bldTenants.length}</p>
         </Card>
       </div>
 
       {/* Attendance Table */}
-      <Card className="glass-card overflow-hidden p-0 border border-slate-800/80">
+      <Card className="glass-card overflow-hidden p-0 border border-slate-200">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-800 bg-slate-950/60 text-slate-400">
+            <thead className="border-b border-slate-200 bg-slate-100 text-slate-500">
               <tr>
                 <th className="p-4">Resident</th>
                 <th className="p-4">Room & Bed</th>
@@ -106,20 +106,20 @@ export default function MessAttendancePage() {
                 <th className="p-4 text-center">Dinner</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/60 text-slate-200">
+            <tbody className="divide-y divide-slate-200 text-slate-700">
               {bldTenants.map((t) => {
                 const state = attendance[t.id] || { breakfast: true, lunch: true, dinner: true };
                 return (
-                  <tr key={t.id} className="hover:bg-slate-800/40">
-                    <td className="p-4 font-semibold text-white">{t.full_name}</td>
-                    <td className="p-4 text-slate-400">{t.room_number || 'Room 101'} ({t.bed_number || 'Bed A'})</td>
+                  <tr key={t.id} className="hover:bg-slate-100">
+                    <td className="p-4 font-semibold text-slate-900">{t.full_name}</td>
+                    <td className="p-4 text-slate-500">{t.room_number || 'Room 101'} ({t.bed_number || 'Bed A'})</td>
                     <td className="p-4 text-center">
                       <button
                         onClick={() => toggleMeal(t.id, 'breakfast')}
                         className={`px-3 py-1 rounded-lg text-xs font-semibold border transition-colors ${
                           state.breakfast
-                            ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400'
-                            : 'bg-slate-900 border-slate-800 text-slate-500'
+                            ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-600'
+                            : 'bg-white border-slate-200 text-slate-500'
                         }`}
                       >
                         {state.breakfast ? 'Present' : 'Opted Out'}
@@ -130,8 +130,8 @@ export default function MessAttendancePage() {
                         onClick={() => toggleMeal(t.id, 'lunch')}
                         className={`px-3 py-1 rounded-lg text-xs font-semibold border transition-colors ${
                           state.lunch
-                            ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400'
-                            : 'bg-slate-900 border-slate-800 text-slate-500'
+                            ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-600'
+                            : 'bg-white border-slate-200 text-slate-500'
                         }`}
                       >
                         {state.lunch ? 'Present' : 'Opted Out'}
@@ -142,8 +142,8 @@ export default function MessAttendancePage() {
                         onClick={() => toggleMeal(t.id, 'dinner')}
                         className={`px-3 py-1 rounded-lg text-xs font-semibold border transition-colors ${
                           state.dinner
-                            ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400'
-                            : 'bg-slate-900 border-slate-800 text-slate-500'
+                            ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-600'
+                            : 'bg-white border-slate-200 text-slate-500'
                         }`}
                       >
                         {state.dinner ? 'Present' : 'Opted Out'}

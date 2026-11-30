@@ -48,15 +48,15 @@ export default function NewNoticePage() {
           </Button>
         </Link>
         <div>
-          <h1 className="text-xl font-bold text-white tracking-tight">Publish Notice</h1>
-          <p className="text-xs text-slate-400">Broadcast updates directly to resident mobile screens</p>
+          <h1 className="text-xl font-bold text-slate-900 tracking-tight">Publish Notice</h1>
+          <p className="text-xs text-slate-500">Broadcast updates directly to resident mobile screens</p>
         </div>
       </div>
 
       <Card className="glass-card">
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-slate-300">Notice Headline *</label>
+            <label className="text-xs font-semibold text-slate-600">Notice Headline *</label>
             <Input
               required
               placeholder="e.g. Wi-Fi Router Firmware Upgrade at 2 AM"
@@ -67,11 +67,11 @@ export default function NewNoticePage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-slate-300">Audience Scope</label>
+              <label className="text-xs font-semibold text-slate-600">Audience Scope</label>
               <select
                 value={target}
                 onChange={(e) => setTarget(e.target.value as any)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:outline-none"
+                className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:outline-none"
               >
                 <option value="all">All Residents Across All Blocks</option>
                 <option value="building">Tower A Only</option>
@@ -87,29 +87,29 @@ export default function NewNoticePage() {
                 onChange={(e) => setIsUrgent(e.target.checked)}
                 className="h-4 w-4 rounded text-rose-600 focus:ring-rose-500"
               />
-              <label htmlFor="urgentToggle" className="text-xs text-rose-400 font-semibold cursor-pointer">
+              <label htmlFor="urgentToggle" className="text-xs text-rose-600 font-semibold cursor-pointer">
                 Mark as High Priority Urgent Alert
               </label>
             </div>
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-slate-300">Notice Body *</label>
+            <label className="text-xs font-semibold text-slate-600">Notice Body *</label>
             <textarea
               required
               rows={4}
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder="Write the full announcement..."
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-sm text-white placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none"
+              className="w-full rounded-xl border border-slate-300 bg-slate-50 p-3 text-sm text-slate-900 placeholder:text-slate-500 focus:border-orange-500 focus:outline-none"
             />
           </div>
 
-          <div className="pt-4 flex items-center justify-end gap-3 border-t border-slate-800">
+          <div className="pt-4 flex items-center justify-end gap-3 border-t border-slate-200">
             <Link href="/notices">
               <Button type="button" variant="outline" size="sm">Cancel</Button>
             </Link>
-            <Button type="submit" size="sm" className="bg-indigo-600 hover:bg-indigo-500 gap-1.5 shadow-lg shadow-indigo-600/25">
+            <Button type="submit" size="sm" className="bg-orange-600 hover:bg-orange-500 gap-1.5 shadow-lg shadow-orange-600/25">
               <Check className="h-4 w-4" /> Publish Broadcast
             </Button>
           </div>

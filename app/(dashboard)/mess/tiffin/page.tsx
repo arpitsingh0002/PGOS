@@ -28,7 +28,7 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabItem } from '@/components/ui/tabs';
 import { usePGStore } from '@/lib/store';
-import { formatPhone } from '@/lib/utils/format';
+import { formatPhone, getInitials} from '@/lib/utils/format';
 import { toast } from 'sonner';
 
 export default function StaffTiffinManagementPage() {
@@ -179,12 +179,12 @@ export default function StaffTiffinManagementPage() {
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
       {/* Top Header & Navigation */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-slate-800">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-slate-200">
         <div>
           <div className="flex items-center gap-2 mb-1 flex-wrap">
             <Link
               href="/mess"
-              className="text-xs text-slate-400 hover:text-white flex items-center gap-1 transition-colors"
+              className="text-xs text-slate-500 hover:text-slate-900 flex items-center gap-1 transition-colors"
             >
               <ArrowLeft className="h-3.5 w-3.5" /> Back to Mess Overview
             </Link>
@@ -194,39 +194,39 @@ export default function StaffTiffinManagementPage() {
               Live Operations
             </Badge>
             <span className="text-slate-600">&bull;</span>
-            <Badge variant="outline" className="text-[10px] text-emerald-400 border-emerald-500/30 font-semibold gap-1">
+            <Badge variant="outline" className="text-[10px] text-emerald-600 border-emerald-500/30 font-semibold gap-1">
               <ShieldCheck className="h-3 w-3" /> Exclusive Staff Verification Portal
             </Badge>
           </div>
-          <h1 className="text-2xl font-black tracking-tight text-white flex items-center gap-2.5">
+          <h1 className="text-2xl font-black tracking-tight text-slate-900 flex items-center gap-2.5">
             Student Daily Tiffin Hub &amp; Box Return
           </h1>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-slate-500 mt-1">
             Route packaging categorized by student college (opt-in closes 9:00 AM) &bull; Evening container return verification &amp; auto-clear (staff only)
           </p>
         </div>
 
         {/* Date and Staff Selector */}
         <div className="flex items-center gap-3">
-          <div className="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-300 flex items-center gap-2">
-            <Calendar className="h-3.5 w-3.5 text-indigo-400" />
-            <span className="font-semibold text-white">{todayFormatted}</span>
+          <div className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-600 flex items-center gap-2">
+            <Calendar className="h-3.5 w-3.5 text-orange-600" />
+            <span className="font-semibold text-slate-900">{todayFormatted}</span>
           </div>
 
-          <div className="flex items-center gap-1.5 bg-slate-900 px-3 py-1.5 rounded-xl border border-slate-800">
-            <UserCheck className="h-3.5 w-3.5 text-emerald-400" />
+          <div className="flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-xl border border-slate-200">
+            <UserCheck className="h-3.5 w-3.5 text-emerald-600" />
             <select
               value={selectedStaff}
               onChange={(e) => setSelectedStaff(e.target.value)}
-              className="bg-transparent text-xs text-slate-200 font-medium focus:outline-none cursor-pointer"
+              className="bg-transparent text-xs text-slate-700 font-medium focus:outline-none cursor-pointer"
             >
-              <option value="Ramesh Kumar (Mess Incharge)" className="bg-slate-900">
+              <option value="Ramesh Kumar (Mess Incharge)" className="bg-white">
                 Ramesh (Mess Incharge)
               </option>
-              <option value="Sunita Devi (Head Cook)" className="bg-slate-900">
+              <option value="Sunita Devi (Head Cook)" className="bg-white">
                 Sunita Devi (Cook)
               </option>
-              <option value="Suresh Patil (Caretaker)" className="bg-slate-900">
+              <option value="Suresh Patil (Caretaker)" className="bg-white">
                 Suresh (Caretaker)
               </option>
             </select>
@@ -237,102 +237,102 @@ export default function StaffTiffinManagementPage() {
       {/* Metric KPI Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {/* Total Opted Today */}
-        <Card className="glass-card p-4 border-indigo-500/30 bg-gradient-to-br from-indigo-950/40 to-slate-900">
+        <Card className="glass-card p-4 border-orange-500/30 bg-gradient-to-br from-orange-100 to-white">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-indigo-300">Total Opted Today</span>
-            <div className="h-8 w-8 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center">
+            <span className="text-xs font-semibold text-orange-600">Total Opted Today</span>
+            <div className="h-8 w-8 rounded-xl bg-orange-500/20 text-orange-600 flex items-center justify-center">
               <Package className="h-4 w-4" />
             </div>
           </div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-black text-white">{totalTiffinsOptedToday}</span>
-            <span className="text-xs text-slate-400">Packed Lunches</span>
+            <span className="text-2xl font-black text-slate-900">{totalTiffinsOptedToday}</span>
+            <span className="text-xs text-slate-500">Packed Lunches</span>
           </div>
-          <p className="text-[10px] text-emerald-400 mt-1">Ready for campus dispatch</p>
+          <p className="text-[10px] text-emerald-600 mt-1">Ready for campus dispatch</p>
         </Card>
 
         {/* Colleges Covered */}
-        <Card className="glass-card p-4 border-cyan-500/30 bg-gradient-to-br from-cyan-950/30 to-slate-900">
+        <Card className="glass-card p-4 border-orange-500/30 bg-gradient-to-br from-orange-50 to-white">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-cyan-300">Colleges Covered</span>
-            <div className="h-8 w-8 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center">
+            <span className="text-xs font-semibold text-orange-600">Colleges Covered</span>
+            <div className="h-8 w-8 rounded-xl bg-cyan-500/20 text-orange-600 flex items-center justify-center">
               <GraduationCap className="h-4 w-4" />
             </div>
           </div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-black text-white">{tiffinsByCollege.length}</span>
-            <span className="text-xs text-slate-400">Institutions</span>
+            <span className="text-2xl font-black text-slate-900">{tiffinsByCollege.length}</span>
+            <span className="text-xs text-slate-500">Institutions</span>
           </div>
-          <p className="text-[10px] text-slate-400 mt-1">Categorized batch routes</p>
+          <p className="text-[10px] text-slate-500 mt-1">Categorized batch routes</p>
         </Card>
 
         {/* Pending Box Returns */}
         <Card
           className={`glass-card p-4 border-amber-500/30 bg-gradient-to-br ${
-            pendingTiffinReturns.length > 0 ? 'from-amber-950/40 to-slate-900' : 'from-slate-900 to-slate-950'
+            pendingTiffinReturns.length > 0 ? 'from-amber-50 to-white' : 'from-white to-white'
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-amber-300">Pending Box Returns</span>
-            <div className="h-8 w-8 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
+            <span className="text-xs font-semibold text-amber-600">Pending Box Returns</span>
+            <div className="h-8 w-8 rounded-xl bg-amber-500/20 text-amber-600 flex items-center justify-center">
               <AlertTriangle className="h-4 w-4" />
             </div>
           </div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-black text-amber-400">
+            <span className="text-2xl font-black text-amber-600">
               {pendingTiffinReturns.length}
             </span>
-            <span className="text-xs text-slate-400">Boxes Out</span>
+            <span className="text-xs text-slate-500">Boxes Out</span>
           </div>
-          <p className="text-[10px] text-amber-400/90 mt-1">Due before 08:30 PM evening</p>
+          <p className="text-[10px] text-amber-600/90 mt-1">Due before 08:30 PM evening</p>
         </Card>
 
         {/* Verified & Cleared */}
-        <Card className="glass-card p-4 border-emerald-500/30 bg-gradient-to-br from-emerald-950/30 to-slate-900">
+        <Card className="glass-card p-4 border-emerald-500/30 bg-gradient-to-br from-emerald-50 to-white">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-emerald-300">Verified &amp; Cleared</span>
-            <div className="h-8 w-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+            <span className="text-xs font-semibold text-emerald-600">Verified &amp; Cleared</span>
+            <div className="h-8 w-8 rounded-xl bg-emerald-500/20 text-emerald-600 flex items-center justify-center">
               <CheckCircle2 className="h-4 w-4" />
             </div>
           </div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-black text-emerald-400">
+            <span className="text-2xl font-black text-emerald-600">
               {recentlyVerified.length}
             </span>
-            <span className="text-xs text-slate-400">Boxes Cleared</span>
+            <span className="text-xs text-slate-500">Boxes Cleared</span>
           </div>
-          <p className="text-[10px] text-slate-400 mt-1">Auto-removed upon verification</p>
+          <p className="text-[10px] text-slate-500 mt-1">Auto-removed upon verification</p>
         </Card>
       </div>
 
       {/* KITCHEN COOKING & PACKAGING VOLUME ESTIMATOR */}
-      <Card className="glass-card p-4 border-slate-800 bg-slate-950/60">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-800/80 gap-2">
+      <Card className="glass-card p-4 border-slate-200 bg-slate-100">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-200 gap-2">
           <div className="flex items-center gap-2">
-            <ChefHat className="h-4 w-4 text-amber-400" />
-            <h3 className="text-xs font-bold text-white uppercase tracking-wider">
+            <ChefHat className="h-4 w-4 text-amber-600" />
+            <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
               Kitchen Preparation &amp; Packing Volume (Morning Estimate)
             </h3>
           </div>
-          <span className="text-[10px] text-slate-400">Pack Cutoff: 07:15 AM &bull; Dispatch by College Routes</span>
+          <span className="text-[10px] text-slate-500">Pack Cutoff: 07:15 AM &bull; Dispatch by College Routes</span>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 text-xs">
-          <div className="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800">
-            <span className="text-[10px] text-slate-400 block mb-0.5">Total Tiffins</span>
-            <p className="text-base font-bold text-white">{kitchenVolume.boxCount} Boxes</p>
+          <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <span className="text-[10px] text-slate-500 block mb-0.5">Total Tiffins</span>
+            <p className="text-base font-bold text-slate-900">{kitchenVolume.boxCount} Boxes</p>
           </div>
-          <div className="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800">
-            <span className="text-[10px] text-slate-400 block mb-0.5">Est. Rotis to Roll</span>
-            <p className="text-base font-bold text-amber-400">~{kitchenVolume.estimatedRotis} Rotis</p>
+          <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <span className="text-[10px] text-slate-500 block mb-0.5">Est. Rotis to Roll</span>
+            <p className="text-base font-bold text-amber-600">~{kitchenVolume.estimatedRotis} Rotis</p>
           </div>
-          <div className="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800">
-            <span className="text-[10px] text-slate-400 block mb-0.5">Curry &amp; Rice Tins</span>
-            <p className="text-base font-bold text-emerald-400">{kitchenVolume.dalPortions} Portions</p>
+          <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <span className="text-[10px] text-slate-500 block mb-0.5">Curry &amp; Rice Tins</span>
+            <p className="text-base font-bold text-emerald-600">{kitchenVolume.dalPortions} Portions</p>
           </div>
-          <div className="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800">
-            <span className="text-[10px] text-slate-400 block mb-0.5">Special Dietary Notes</span>
-            <p className="text-base font-bold text-cyan-400">{kitchenVolume.specialDietsCount} Special Notes</p>
+          <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <span className="text-[10px] text-slate-500 block mb-0.5">Special Dietary Notes</span>
+            <p className="text-base font-bold text-orange-600">{kitchenVolume.specialDietsCount} Special Notes</p>
           </div>
         </div>
       </Card>
@@ -343,12 +343,12 @@ export default function StaffTiffinManagementPage() {
       {/* TAB 1: COLLEGE-WISE PACKING BATCHES */}
       {activeTab === 'college-batches' && (
         <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-900/60 p-3 rounded-2xl border border-slate-800">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-200">
             <div className="flex items-center gap-2">
-              <GraduationCap className="h-5 w-5 text-indigo-400" />
+              <GraduationCap className="h-5 w-5 text-orange-600" />
               <div>
-                <h3 className="text-sm font-bold text-white">Kitchen Batching by Student College</h3>
-                <p className="text-xs text-slate-400">
+                <h3 className="text-sm font-bold text-slate-900">Kitchen Batching by Student College</h3>
+                <p className="text-xs text-slate-500">
                   Kitchen packs and groups boxes by college routes for orderly morning departure
                 </p>
               </div>
@@ -358,7 +358,7 @@ export default function StaffTiffinManagementPage() {
               size="sm"
               variant="outline"
               onClick={() => toast.info('Printing college packaging slips for kitchen chef...')}
-              className="text-xs gap-1 border-slate-700"
+              className="text-xs gap-1 border-slate-300"
             >
               <Package className="h-3.5 w-3.5" /> Print Batch Labels
             </Button>
@@ -367,8 +367,8 @@ export default function StaffTiffinManagementPage() {
           {tiffinsByCollege.length === 0 ? (
             <Card className="glass-card p-8 text-center space-y-2">
               <UtensilsCrossed className="h-10 w-10 text-slate-600 mx-auto" />
-              <h3 className="text-base font-bold text-white">No Tiffin Orders for Today</h3>
-              <p className="text-xs text-slate-400">
+              <h3 className="text-base font-bold text-slate-900">No Tiffin Orders for Today</h3>
+              <p className="text-xs text-slate-500">
                 Residents haven&apos;t opted for packed tiffin yet. Orders appear here live as
                 students submit from their mobile app before 09:00 AM.
               </p>
@@ -378,33 +378,33 @@ export default function StaffTiffinManagementPage() {
               {tiffinsByCollege.map((group, idx) => (
                 <Card
                   key={group.college}
-                  className="glass-card overflow-hidden border-slate-800 hover:border-indigo-500/40 transition-colors"
+                  className="glass-card overflow-hidden border-slate-200 hover:border-orange-500/40 transition-colors"
                 >
                   {/* College Header */}
-                  <div className="p-4 bg-gradient-to-r from-slate-900 via-slate-900/80 to-slate-950 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div className="p-4 bg-gradient-to-r from-white via-white to-white border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div className="flex items-center gap-3">
-                      <div className="h-9 w-9 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-indigo-400 flex items-center justify-center font-bold text-sm">
+                      <div className="h-9 w-9 rounded-xl bg-orange-500/10 border border-orange-500/30 text-orange-600 flex items-center justify-center font-bold text-sm">
                         {idx + 1}
                       </div>
                       <div>
-                        <h4 className="text-base font-bold text-white flex items-center gap-2">
+                        <h4 className="text-base font-bold text-slate-900 flex items-center gap-2">
                           {group.college}
                           <Badge variant="default" className="text-[10px]">
                             {group.count} {group.count === 1 ? 'Student' : 'Students'}
                           </Badge>
                         </h4>
-                        <p className="text-xs text-slate-400">
+                        <p className="text-xs text-slate-500">
                           College Route Batch &bull; Packed for lunchtime campus delivery / early departure
                         </p>
                       </div>
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <span className="text-xs text-slate-400">Slots:</span>
+                      <span className="text-xs text-slate-500">Slots:</span>
                       {Array.from(new Set(group.orders.map((o) => o.delivery_time))).map((time) => (
                         <span
                           key={time}
-                          className="px-2 py-0.5 rounded-lg bg-slate-800 text-[11px] font-mono text-emerald-300 font-semibold border border-slate-700"
+                          className="px-2 py-0.5 rounded-lg bg-slate-100 text-[11px] font-mono text-emerald-600 font-semibold border border-slate-300"
                         >
                           {time}
                         </span>
@@ -418,15 +418,15 @@ export default function StaffTiffinManagementPage() {
                       return (
                         <div
                           key={order.id}
-                          className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-900/40 transition-colors"
+                          className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-white/40 transition-colors"
                         >
                           <div className="flex items-start gap-3">
-                            <div className="h-8 w-8 rounded-full bg-slate-800 text-slate-200 flex items-center justify-center font-bold text-xs mt-0.5">
-                              {order.tenant_name.slice(0, 2).toUpperCase()}
+                            <div className="h-8 w-8 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center font-bold text-xs mt-0.5">
+                              {getInitials(order.tenant_name)}
                             </div>
                             <div>
                               <div className="flex items-center gap-2 flex-wrap">
-                                <span className="text-sm font-bold text-white">
+                                <span className="text-sm font-bold text-slate-900">
                                   {order.tenant_name}
                                 </span>
                                 <Badge variant="outline" className="text-[10px] font-mono">
@@ -435,15 +435,15 @@ export default function StaffTiffinManagementPage() {
                                 {order.phone && (
                                   <a
                                     href={`tel:${order.phone}`}
-                                    className="text-[11px] text-slate-400 hover:text-indigo-300 flex items-center gap-0.5"
+                                    className="text-[11px] text-slate-500 hover:text-orange-600 flex items-center gap-0.5"
                                   >
                                     <Phone className="h-3 w-3" /> {formatPhone(order.phone)}
                                   </a>
                                 )}
                               </div>
 
-                              <div className="flex items-center gap-3 text-xs text-slate-400 mt-1 flex-wrap">
-                                <span className="flex items-center gap-1 text-amber-300 font-medium">
+                              <div className="flex items-center gap-3 text-xs text-slate-500 mt-1 flex-wrap">
+                                <span className="flex items-center gap-1 text-amber-600 font-medium">
                                   <Clock className="h-3.5 w-3.5" /> Slot: {order.delivery_time}
                                 </span>
                                 <span>&bull;</span>
@@ -451,7 +451,7 @@ export default function StaffTiffinManagementPage() {
                                 {order.notes && (
                                   <>
                                     <span>&bull;</span>
-                                    <span className="text-cyan-300 bg-cyan-950/40 px-2 py-0.5 rounded border border-cyan-800/40 text-[10px]">
+                                    <span className="text-orange-600 bg-cyan-100 px-2 py-0.5 rounded border border-cyan-800/40 text-[10px]">
                                       Note: {order.notes}
                                     </span>
                                   </>
@@ -505,16 +505,16 @@ export default function StaffTiffinManagementPage() {
       {activeTab === 'evening-returns' && (
         <div className="space-y-4">
           {/* Instructions banner */}
-          <div className="p-4 rounded-2xl bg-gradient-to-r from-emerald-950/40 via-slate-900 to-slate-950 border border-emerald-500/30 flex items-start justify-between gap-4">
+          <div className="p-4 rounded-2xl bg-gradient-to-r from-emerald-50 via-white to-white border border-emerald-500/30 flex items-start justify-between gap-4">
             <div className="flex items-start gap-3">
-              <div className="h-10 w-10 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center flex-shrink-0">
+              <div className="h-10 w-10 rounded-2xl bg-emerald-500/20 text-emerald-600 flex items-center justify-center flex-shrink-0">
                 <ShieldCheck className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-white">Evening Return Verification Mode (Staff Desk)</h3>
-                <p className="text-xs text-slate-300 mt-0.5 leading-relaxed">
+                <h3 className="text-sm font-bold text-slate-900">Evening Return Verification Mode (Staff Desk)</h3>
+                <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
                   As residents return their clean tiffin container to the kitchen counter, click{' '}
-                  <strong className="text-emerald-400 font-semibold">&ldquo;Verify Return &amp; Clear Box&rdquo;</strong>.
+                  <strong className="text-emerald-600 font-semibold">&ldquo;Verify Return &amp; Clear Box&rdquo;</strong>.
                   The resident&apos;s record will <strong>automatically delete</strong> from the active
                   pending queue. Students who have not returned remain visible until verified.
                 </p>
@@ -529,14 +529,14 @@ export default function StaffTiffinManagementPage() {
           {/* Quick-Scan Keypad Form */}
           <form
             onSubmit={handleQuickScanSubmit}
-            className="p-3.5 rounded-2xl bg-slate-950 border border-indigo-500/30 flex items-center gap-2"
+            className="p-3.5 rounded-2xl bg-slate-50 border border-orange-500/30 flex items-center gap-2"
           >
-            <Zap className="h-5 w-5 text-indigo-400 flex-shrink-0" />
+            <Zap className="h-5 w-5 text-orange-600 flex-shrink-0" />
             <Input
               value={quickScanInput}
               onChange={(e) => setQuickScanInput(e.target.value)}
               placeholder="Instant Return: Type Room Number (e.g. 101) or Student Name and press Enter..."
-              className="h-9 text-xs bg-slate-900 border-slate-700 flex-1"
+              className="h-9 text-xs bg-white border-slate-300 flex-1"
             />
             <Button
               type="submit"
@@ -550,12 +550,12 @@ export default function StaffTiffinManagementPage() {
           {/* Search & Filter Bar */}
           <div className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+              <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
               <Input
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search by student name, room 101, college, or phone..."
-                className="pl-9 h-10 text-xs bg-slate-900/80 border-slate-800"
+                className="pl-9 h-10 text-xs bg-white border-slate-200"
               />
             </div>
 
@@ -563,7 +563,7 @@ export default function StaffTiffinManagementPage() {
               <select
                 value={selectedCollegeFilter}
                 onChange={(e) => setSelectedCollegeFilter(e.target.value)}
-                className="h-10 px-3 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-300 font-medium focus:outline-none"
+                className="h-10 px-3 rounded-xl bg-white border border-slate-200 text-xs text-slate-600 font-medium focus:outline-none"
               >
                 <option value="all">All Colleges ({pendingTiffinReturns.length})</option>
                 {tiffinsByCollege.map((c) => (
@@ -578,11 +578,11 @@ export default function StaffTiffinManagementPage() {
           {/* List of Pending Return Boxes */}
           {filteredPendingReturns.length === 0 ? (
             <Card className="glass-card p-10 text-center space-y-3">
-              <div className="h-12 w-12 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto">
+              <div className="h-12 w-12 rounded-full bg-emerald-500/20 text-emerald-600 flex items-center justify-center mx-auto">
                 <CheckCircle2 className="h-6 w-6" />
               </div>
-              <h3 className="text-base font-bold text-white">All Tiffins Returned &amp; Verified!</h3>
-              <p className="text-xs text-slate-400 max-w-md mx-auto">
+              <h3 className="text-base font-bold text-slate-900">All Tiffins Returned &amp; Verified!</h3>
+              <p className="text-xs text-slate-500 max-w-md mx-auto">
                 Zero outstanding lunch containers. All residents have returned their tiffins and their
                 data has been cleared from the queue.
               </p>
@@ -593,17 +593,17 @@ export default function StaffTiffinManagementPage() {
                 return (
                   <Card
                     key={order.id}
-                    className="glass-card p-4 border-slate-800 hover:border-emerald-500/40 transition-all space-y-3"
+                    className="glass-card p-4 border-slate-200 hover:border-emerald-500/40 transition-all space-y-3"
                   >
                     <div className="flex items-start justify-between">
                       <div>
                         <div className="flex items-center gap-2">
-                          <h4 className="text-sm font-bold text-white">{order.tenant_name}</h4>
+                          <h4 className="text-sm font-bold text-slate-900">{order.tenant_name}</h4>
                           <Badge variant="outline" className="text-[10px] font-mono">
                             Room {order.room_number || '101'} &bull; {order.bed_number || 'Bed A'}
                           </Badge>
                         </div>
-                        <p className="text-xs text-indigo-300 flex items-center gap-1.5 mt-0.5">
+                        <p className="text-xs text-orange-600 flex items-center gap-1.5 mt-0.5">
                           <GraduationCap className="h-3.5 w-3.5" />
                           <span>{order.college_name}</span>
                         </p>
@@ -614,21 +614,21 @@ export default function StaffTiffinManagementPage() {
                       </Badge>
                     </div>
 
-                    <div className="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 flex items-center justify-between text-xs text-slate-300">
+                    <div className="p-2.5 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-between text-xs text-slate-600">
                       <div className="flex items-center gap-1.5">
-                        <Clock className="h-3.5 w-3.5 text-amber-400" />
+                        <Clock className="h-3.5 w-3.5 text-amber-600" />
                         <span>Slot: {order.delivery_time}</span>
                       </div>
 
                       {order.phone && (
-                        <span className="text-[11px] text-slate-400 font-mono">
+                        <span className="text-[11px] text-slate-500 font-mono">
                           {formatPhone(order.phone)}
                         </span>
                       )}
                     </div>
 
                     {order.notes && (
-                      <p className="text-[11px] text-slate-400 italic">
+                      <p className="text-[11px] text-slate-500 italic">
                         Special Note: &ldquo;{order.notes}&rdquo;
                       </p>
                     )}
@@ -642,9 +642,9 @@ export default function StaffTiffinManagementPage() {
                           onClick={() =>
                             sendWhatsAppReminder(order.phone || '', order.tenant_name, order.room_number || '101')
                           }
-                          className="text-xs gap-1 border-slate-700 text-slate-300 hover:text-emerald-400 hover:border-emerald-500/40"
+                          className="text-xs gap-1 border-slate-300 text-slate-600 hover:text-emerald-600 hover:border-emerald-500/40"
                         >
-                          <MessageCircle className="h-3.5 w-3.5 text-emerald-400" /> WhatsApp Ping
+                          <MessageCircle className="h-3.5 w-3.5 text-emerald-600" /> WhatsApp Ping
                         </Button>
                       )}
 
@@ -671,12 +671,12 @@ export default function StaffTiffinManagementPage() {
 
           {/* Session Activity Log: Recently Verified & Cleared */}
           {recentlyVerified.length > 0 && (
-            <div className="pt-4 border-t border-slate-800 space-y-2">
+            <div className="pt-4 border-t border-slate-200 space-y-2">
               <div className="flex items-center justify-between">
-                <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+                <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider">
                   Recently Verified Returns (This Shift Log)
                 </h4>
-                <span className="text-[10px] text-emerald-400 font-mono">
+                <span className="text-[10px] text-emerald-600 font-mono">
                   {recentlyVerified.length} cleared
                 </span>
               </div>
@@ -684,18 +684,18 @@ export default function StaffTiffinManagementPage() {
                 {recentlyVerified.map((item, idx) => (
                   <div
                     key={`${item.id}-${idx}`}
-                    className="p-2.5 rounded-xl bg-slate-900/50 border border-slate-800/80 flex items-center justify-between"
+                    className="p-2.5 rounded-xl bg-white/50 border border-slate-200 flex items-center justify-between"
                   >
                     <div className="flex items-center gap-2">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 flex-shrink-0" />
+                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 flex-shrink-0" />
                       <div>
-                        <span className="font-semibold text-white">{item.studentName}</span>
-                        <span className="text-slate-400 text-[11px] ml-1">(Room {item.roomNumber})</span>
-                        <span className="text-indigo-400 text-[11px] ml-1.5">&bull; {item.college}</span>
+                        <span className="font-semibold text-slate-900">{item.studentName}</span>
+                        <span className="text-slate-500 text-[11px] ml-1">(Room {item.roomNumber})</span>
+                        <span className="text-orange-600 text-[11px] ml-1.5">&bull; {item.college}</span>
                       </div>
                     </div>
                     <div className="text-right">
-                      <span className="text-[10px] font-mono text-slate-400 block">{item.time}</span>
+                      <span className="text-[10px] font-mono text-slate-500 block">{item.time}</span>
                       <span className="text-[9px] text-slate-500 block truncate max-w-[120px]">{item.verifiedBy}</span>
                     </div>
                   </div>
@@ -709,10 +709,10 @@ export default function StaffTiffinManagementPage() {
       {/* TAB 3: UNRETURNED BOX TRACKER (PERSISTENT MONITOR) */}
       {activeTab === 'pending-tracker' && (
         <div className="space-y-4">
-          <div className="p-4 rounded-2xl bg-amber-950/30 border border-amber-500/30 flex items-start gap-3">
-            <AlertTriangle className="h-5 w-5 text-amber-400 flex-shrink-0 mt-0.5" />
+          <div className="p-4 rounded-2xl bg-amber-100 border border-amber-500/30 flex items-start gap-3">
+            <AlertTriangle className="h-5 w-5 text-amber-600 flex-shrink-0 mt-0.5" />
             <div>
-              <h3 className="text-sm font-bold text-white">Outstanding Container Retention Monitor</h3>
+              <h3 className="text-sm font-bold text-slate-900">Outstanding Container Retention Monitor</h3>
               <p className="text-xs text-amber-200/80 mt-0.5 leading-relaxed">
                 As per policy, students who opted for lunch but have not returned the tiffin box{' '}
                 <strong>remain flagged here indefinitely</strong> until they physically submit the container
@@ -723,16 +723,16 @@ export default function StaffTiffinManagementPage() {
 
           {pendingTiffinReturns.length === 0 ? (
             <Card className="glass-card p-10 text-center space-y-2">
-              <CheckCircle2 className="h-10 w-10 text-emerald-400 mx-auto" />
-              <h3 className="text-base font-bold text-white">All Kitchen Containers Accounted For</h3>
-              <p className="text-xs text-slate-400">
+              <CheckCircle2 className="h-10 w-10 text-emerald-600 mx-auto" />
+              <h3 className="text-base font-bold text-slate-900">All Kitchen Containers Accounted For</h3>
+              <p className="text-xs text-slate-500">
                 100% of tiffin boxes have been returned and cleared from the system.
               </p>
             </Card>
           ) : (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-slate-300">
+                <span className="text-xs font-semibold text-slate-600">
                   {pendingTiffinReturns.length} Pending Unreturned Containers
                 </span>
                 <Button
@@ -746,22 +746,22 @@ export default function StaffTiffinManagementPage() {
                     });
                     toast.success('Broadcasted WhatsApp reminders to all pending students!');
                   }}
-                  className="text-xs gap-1.5 border-amber-500/30 text-amber-300 hover:bg-amber-500/10"
+                  className="text-xs gap-1.5 border-amber-500/30 text-amber-600 hover:bg-amber-500/10"
                 >
                   <Send className="h-3.5 w-3.5" /> Send WhatsApp to All Overdue
                 </Button>
               </div>
 
-              <div className="divide-y divide-slate-800 rounded-2xl border border-slate-800 glass-card overflow-hidden">
+              <div className="divide-y divide-slate-200 rounded-2xl border border-slate-200 glass-card overflow-hidden">
                 {pendingTiffinReturns.map((order) => {
                   return (
                     <div
                       key={order.id}
-                      className="p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 hover:bg-slate-900/40 transition-colors"
+                      className="p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 hover:bg-white/40 transition-colors"
                     >
                       <div>
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-sm font-bold text-white">{order.tenant_name}</span>
+                          <span className="text-sm font-bold text-slate-900">{order.tenant_name}</span>
                           <Badge variant="warning" className="text-[10px]">
                             Container Missing
                           </Badge>
@@ -770,12 +770,12 @@ export default function StaffTiffinManagementPage() {
                           </Badge>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-3 text-xs text-slate-400 mt-1">
-                          <span className="text-indigo-300 flex items-center gap-1">
+                        <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 mt-1">
+                          <span className="text-orange-600 flex items-center gap-1">
                             <GraduationCap className="h-3.5 w-3.5" /> {order.college_name}
                           </span>
                           <span>&bull;</span>
-                          <span className="flex items-center gap-1 text-amber-400">
+                          <span className="flex items-center gap-1 text-amber-600">
                             <Clock className="h-3.5 w-3.5" /> Dispatched: {order.delivery_time}
                           </span>
                           {order.phone && (
@@ -795,9 +795,9 @@ export default function StaffTiffinManagementPage() {
                             onClick={() =>
                               sendWhatsAppReminder(order.phone || '', order.tenant_name, order.room_number || '101')
                             }
-                            className="text-xs gap-1 text-slate-300 border-slate-700 hover:border-emerald-500/40 hover:text-emerald-400"
+                            className="text-xs gap-1 text-slate-600 border-slate-300 hover:border-emerald-500/40 hover:text-emerald-600"
                           >
-                            <MessageCircle className="h-3.5 w-3.5 text-emerald-400" /> Ping
+                            <MessageCircle className="h-3.5 w-3.5 text-emerald-600" /> Ping
                           </Button>
                         )}
 

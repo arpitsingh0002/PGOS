@@ -52,15 +52,15 @@ export default function NewStaffPage() {
           </Button>
         </Link>
         <div>
-          <h1 className="text-xl font-bold text-white tracking-tight">Add Staff Member</h1>
-          <p className="text-xs text-slate-400">Onboard hostel workforce and assign operational roles</p>
+          <h1 className="text-xl font-bold text-slate-900 tracking-tight">Add Staff Member</h1>
+          <p className="text-xs text-slate-500">Onboard hostel workforce and assign operational roles</p>
         </div>
       </div>
 
       <Card className="glass-card">
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-slate-300">Full Name *</label>
+            <label className="text-xs font-semibold text-slate-600">Full Name *</label>
             <Input
               required
               placeholder="e.g. Ramesh Kumar"
@@ -71,11 +71,11 @@ export default function NewStaffPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-slate-300">Assigned Branch</label>
+              <label className="text-xs font-semibold text-slate-600">Assigned Branch</label>
               <select
                 value={propertyId}
                 onChange={(e) => setPropertyId(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:outline-none"
+                className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:outline-none"
               >
                 {properties.map((p) => (
                   <option key={p.id} value={p.id}>{p.name}</option>
@@ -84,11 +84,11 @@ export default function NewStaffPage() {
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-slate-300">Role / Designation *</label>
+              <label className="text-xs font-semibold text-slate-600">Role / Designation *</label>
               <select
                 value={role}
                 onChange={(e) => setRole(e.target.value as UserRole)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:outline-none"
+                className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:outline-none"
               >
                 <option value="manager">Manager</option>
                 <option value="caretaker">Caretaker / Warden</option>
@@ -102,7 +102,7 @@ export default function NewStaffPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-slate-300">Phone Number *</label>
+              <label className="text-xs font-semibold text-slate-600">Phone Number *</label>
               <Input
                 required
                 placeholder="9845012345"
@@ -112,7 +112,7 @@ export default function NewStaffPage() {
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-slate-300">Monthly Salary (₹)</label>
+              <label className="text-xs font-semibold text-slate-600">Monthly Salary (₹)</label>
               <Input
                 type="number"
                 value={salary}
@@ -121,11 +121,11 @@ export default function NewStaffPage() {
             </div>
           </div>
 
-          <div className="pt-4 flex items-center justify-end gap-3 border-t border-slate-800">
+          <div className="pt-4 flex items-center justify-end gap-3 border-t border-slate-200">
             <Link href="/staff">
               <Button type="button" variant="outline" size="sm">Cancel</Button>
             </Link>
-            <Button type="submit" size="sm" className="bg-indigo-600 hover:bg-indigo-500 gap-1.5 shadow-lg shadow-indigo-600/25">
+            <Button type="submit" size="sm" className="bg-orange-600 hover:bg-orange-500 gap-1.5 shadow-lg shadow-orange-600/25">
               <Check className="h-4 w-4" /> Save Staff Member
             </Button>
           </div>

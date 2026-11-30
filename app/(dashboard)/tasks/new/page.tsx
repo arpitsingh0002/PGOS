@@ -58,15 +58,15 @@ export default function NewTaskPage() {
           </Button>
         </Link>
         <div>
-          <h1 className="text-xl font-bold text-white tracking-tight">Create Staff Task</h1>
-          <p className="text-xs text-slate-400">Delegate work to your team and set completion targets</p>
+          <h1 className="text-xl font-bold text-slate-900 tracking-tight">Create Staff Task</h1>
+          <p className="text-xs text-slate-500">Delegate work to your team and set completion targets</p>
         </div>
       </div>
 
       <Card className="glass-card">
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-slate-300">Task Title *</label>
+            <label className="text-xs font-semibold text-slate-600">Task Title *</label>
             <Input
               required
               placeholder="e.g. Sanitize water cooler filters on 2nd floor"
@@ -77,11 +77,11 @@ export default function NewTaskPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-slate-300">Assign To Staff</label>
+              <label className="text-xs font-semibold text-slate-600">Assign To Staff</label>
               <select
                 value={assignedTo}
                 onChange={(e) => setAssignedTo(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:outline-none"
+                className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:outline-none"
               >
                 <option value="">General (Any Available Staff)</option>
                 {staff.map((s) => (
@@ -93,11 +93,11 @@ export default function NewTaskPage() {
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-slate-300">Priority</label>
+              <label className="text-xs font-semibold text-slate-600">Priority</label>
               <select
                 value={priority}
                 onChange={(e) => setPriority(e.target.value as any)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:outline-none"
+                className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:outline-none"
               >
                 <option value="low">Low Priority</option>
                 <option value="medium">Medium Priority</option>
@@ -109,7 +109,7 @@ export default function NewTaskPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-slate-300">Due Date</label>
+              <label className="text-xs font-semibold text-slate-600">Due Date</label>
               <Input
                 type="date"
                 value={dueDate}
@@ -118,11 +118,11 @@ export default function NewTaskPage() {
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-slate-300">Target Property</label>
+              <label className="text-xs font-semibold text-slate-600">Target Property</label>
               <select
                 value={propertyId}
                 onChange={(e) => setPropertyId(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:outline-none"
+                className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:outline-none"
               >
                 {properties.map((p) => (
                   <option key={p.id} value={p.id}>{p.name}</option>
@@ -132,21 +132,21 @@ export default function NewTaskPage() {
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-slate-300">Instructions / Notes</label>
+            <label className="text-xs font-semibold text-slate-600">Instructions / Notes</label>
             <textarea
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Provide any checklist or specific instructions..."
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-sm text-white placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none"
+              className="w-full rounded-xl border border-slate-300 bg-slate-50 p-3 text-sm text-slate-900 placeholder:text-slate-500 focus:border-orange-500 focus:outline-none"
             />
           </div>
 
-          <div className="pt-4 flex items-center justify-end gap-3 border-t border-slate-800">
+          <div className="pt-4 flex items-center justify-end gap-3 border-t border-slate-200">
             <Link href="/tasks">
               <Button type="button" variant="outline" size="sm">Cancel</Button>
             </Link>
-            <Button type="submit" size="sm" className="bg-indigo-600 hover:bg-indigo-500 gap-1.5 shadow-lg shadow-indigo-600/25">
+            <Button type="submit" size="sm" className="bg-orange-600 hover:bg-orange-500 gap-1.5 shadow-lg shadow-orange-600/25">
               <Check className="h-4 w-4" /> Save Task
             </Button>
           </div>
