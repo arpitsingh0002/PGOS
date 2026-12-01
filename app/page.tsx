@@ -22,7 +22,9 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
+import InstallPrompt from '@/components/InstallPrompt';
 import { INITIAL_BEDS, INITIAL_MESS_MENUS } from '@/lib/data/initial-data';
+import { useSessionRole, logout } from '@/lib/auth';
 
 const BED_STATUS_STYLE: Record<string, string> = {
   occupied: 'bg-rose-500/15 text-rose-600 border-rose-500/30',
@@ -32,8 +34,14 @@ const BED_STATUS_STYLE: Record<string, string> = {
 };
 
 export default function LandingPage() {
+  // Role from the demo session (lib/auth.ts). null = not signed in (or still
+  // loading): show both portals. Owner sees owner links only, tenant sees
+  // tenant links only — the middleware guard enforces the same server-side.
+  const role = useSessionRole();
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 selection:bg-orange-500/30 selection:text-orange-800">
+      <InstallPrompt />
       {/* Top Navbar */}
       <nav className="h-20 border-b border-slate-200 bg-white/80 backdrop-blur-xl sticky top-0 z-50 px-6 max-w-7xl mx-auto flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2.5 group">
@@ -57,21 +65,52 @@ export default function LandingPage() {
         </div>
 
         <div className="flex items-center gap-2.5">
-          <Link href="/student-login">
-            <Button variant="outline" size="sm" className="text-xs border-orange-500/30 text-orange-600 hover:bg-cyan-100 hover:text-cyan-200 gap-1.5 shadow-sm">
-              🎓 Student Login
-            </Button>
-          </Link>
-          <Link href="/login">
-            <Button size="sm" variant="outline" className="text-xs bg-white text-slate-900 border-slate-500 hover:bg-slate-100 hover:text-slate-900">
-              Owner Sign In
-            </Button>
-          </Link>
-          <Link href="/dashboard">
-            <Button size="sm" className="bg-orange-600 hover:bg-orange-500 text-xs shadow-lg shadow-orange-600/25">
-              Launch Live App &rarr;
-            </Button>
-          </Link>
+          {role && (
+            <span className="hidden sm:inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700">
+              Logged in as {role === 'owner' ? 'Owner' : 'Tenant'}
+            </span>
+          )}
+          {role === 'tenant' ? (
+            <>
+              <Link href="/tenant/dashboard">
+                <Button size="sm" className="bg-emerald-600 hover:bg-emerald-500 text-xs shadow-lg shadow-emerald-600/25">
+                  Open Resident App &rarr;
+                </Button>
+              </Link>
+              <Button size="sm" variant="outline" onClick={() => logout()} className="text-xs bg-white text-slate-900 border-slate-500 hover:bg-slate-100">
+                Logout
+              </Button>
+            </>
+          ) : role === 'owner' ? (
+            <>
+              <Link href="/dashboard">
+                <Button size="sm" className="bg-orange-600 hover:bg-orange-500 text-xs shadow-lg shadow-orange-600/25">
+                  Open Dashboard &rarr;
+                </Button>
+              </Link>
+              <Button size="sm" variant="outline" onClick={() => logout()} className="text-xs bg-white text-slate-900 border-slate-500 hover:bg-slate-100">
+                Logout
+              </Button>
+            </>
+          ) : (
+            <>
+              <Link href="/student-login">
+                <Button variant="outline" size="sm" className="text-xs border-orange-500/30 text-orange-600 hover:bg-cyan-100 hover:text-cyan-200 gap-1.5 shadow-sm">
+                  🎓 Student Login
+                </Button>
+              </Link>
+              <Link href="/login">
+                <Button size="sm" variant="outline" className="text-xs bg-white text-slate-900 border-slate-500 hover:bg-slate-100 hover:text-slate-900">
+                  Owner Sign In
+                </Button>
+              </Link>
+              <Link href="/dashboard">
+                <Button size="sm" className="bg-orange-600 hover:bg-orange-500 text-xs shadow-lg shadow-orange-600/25">
+                  Launch Live App &rarr;
+                </Button>
+              </Link>
+            </>
+          )}
         </div>
       </nav>
 
@@ -94,16 +133,20 @@ export default function LandingPage() {
         </p>
 
         <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
-          <Link href="/dashboard">
-            <Button size="lg" className="w-full sm:w-auto bg-orange-600 hover:bg-orange-500 text-sm font-bold shadow-xl shadow-orange-600/30 gap-2">
-              <LayoutDashboard className="h-4 w-4" /> Open Owner Dashboard Demo
-            </Button>
-          </Link>
-          <Link href="/tenant/dashboard">
-            <Button size="lg" variant="secondary" className="w-full sm:w-auto text-sm font-semibold gap-2 border-slate-300">
-              <Smartphone className="h-4 w-4 text-emerald-600" /> Try Mobile Tenant PWA
-            </Button>
-          </Link>
+          {role !== 'tenant' && (
+            <Link href="/dashboard">
+              <Button size="lg" className="w-full sm:w-auto bg-orange-600 hover:bg-orange-500 text-sm font-bold shadow-xl shadow-orange-600/30 gap-2">
+                <LayoutDashboard className="h-4 w-4" /> Open Owner Dashboard Demo
+              </Button>
+            </Link>
+          )}
+          {role !== 'owner' && (
+            <Link href="/tenant/dashboard">
+              <Button size="lg" variant="secondary" className="w-full sm:w-auto text-sm font-semibold gap-2 border-slate-300">
+                <Smartphone className="h-4 w-4 text-emerald-600" /> Try Mobile Tenant PWA
+              </Button>
+            </Link>
+          )}
         </div>
 
         {/* Feature Badges */}
@@ -221,11 +264,13 @@ export default function LandingPage() {
           ))}
         </div>
         <div className="text-center mt-8">
-          <Link href="/properties">
-            <Button size="sm" className="bg-orange-600 hover:bg-orange-500 text-xs gap-1.5">
-              Open the live bed matrix <ArrowRight className="h-3.5 w-3.5" />
-            </Button>
-          </Link>
+          {role !== 'tenant' && (
+            <Link href="/properties">
+              <Button size="sm" className="bg-orange-600 hover:bg-orange-500 text-xs gap-1.5">
+                Open the live bed matrix <ArrowRight className="h-3.5 w-3.5" />
+              </Button>
+            </Link>
+          )}
         </div>
       </section>
 
@@ -256,11 +301,13 @@ export default function LandingPage() {
           ))}
         </div>
         <div className="text-center mt-8">
-          <Link href="/mess">
-            <Button size="sm" variant="secondary" className="text-xs gap-1.5">
-              Open the mess system <ArrowRight className="h-3.5 w-3.5" />
-            </Button>
-          </Link>
+          {role !== 'tenant' && (
+            <Link href="/mess">
+              <Button size="sm" variant="secondary" className="text-xs gap-1.5">
+                Open the mess system <ArrowRight className="h-3.5 w-3.5" />
+              </Button>
+            </Link>
+          )}
         </div>
       </section>
 
@@ -346,9 +393,15 @@ export default function LandingPage() {
           <span>&bull; Modern PG & Hostel Management Platform</span>
         </div>
         <div className="flex items-center gap-4">
-          <Link href="/login" className="hover:text-slate-600">Owner Portal</Link>
-          <Link href="/tenant/login" className="hover:text-slate-600">Resident Portal</Link>
-          <Link href="/properties" className="hover:text-slate-600">Branches</Link>
+          {role !== 'tenant' && (
+            <Link href="/login" className="hover:text-slate-600">Owner Portal</Link>
+          )}
+          {role !== 'owner' && (
+            <Link href="/tenant/login" className="hover:text-slate-600">Resident Portal</Link>
+          )}
+          {role !== 'tenant' && (
+            <Link href="/properties" className="hover:text-slate-600">Branches</Link>
+          )}
           <Link href="/discover" className="hover:text-slate-600">PG Search</Link>
           <Link href="/terms" className="hover:text-slate-600">Terms of Service</Link>
           <Link href="/privacy" className="hover:text-slate-600">Privacy Policy</Link>

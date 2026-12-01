@@ -18,8 +18,6 @@ import {
   Settings,
   ChevronRight,
   Sparkles,
-  Smartphone,
-  ExternalLink,
   Shield,
   Boxes,
   X,
@@ -34,7 +32,7 @@ export interface SidebarProps {
 
 export function Sidebar({ mobileOpen = false, onClose }: SidebarProps) {
   const pathname = usePathname();
-  const { pendingPayments, complaints, pendingTiffinReturns, inventory } = usePGStore();
+  const { pendingPayments, complaints, pendingTiffinReturns, inventory, rentReminders } = usePGStore();
   const openComplaintsCount = complaints.filter((c) => c.status !== 'resolved').length;
   const pendingRentCount = pendingPayments.length;
   const pendingTiffinsCount = pendingTiffinReturns.length;
@@ -51,7 +49,16 @@ export function Sidebar({ mobileOpen = false, onClose }: SidebarProps) {
       badge: pendingRentCount > 0 ? `${pendingRentCount}` : undefined,
       badgeColor: 'bg-rose-100 text-rose-900 border border-rose-300 font-bold',
     },
+    {
+      name: 'Rent Reminders',
+      href: '/reminders',
+      icon: Bell,
+      badge: rentReminders.length > 0 ? `${rentReminders.length}` : undefined,
+      badgeColor: 'bg-amber-100 text-amber-900 border border-amber-300 font-bold',
+    },
     { name: 'Expenses', href: '/expenses', icon: Receipt },
+    { name: 'Deposits', href: '/finance/deposits', icon: Shield },
+    { name: 'Finance Reports', href: '/finance/reports', icon: BarChart3 },
     {
       name: 'Complaints',
       href: '/complaints',
@@ -78,6 +85,7 @@ export function Sidebar({ mobileOpen = false, onClose }: SidebarProps) {
     { name: 'Tasks', href: '/tasks', icon: CheckSquare },
     { name: 'Notices', href: '/notices', icon: Bell },
     { name: 'Analytics', href: '/analytics', icon: BarChart3 },
+    { name: 'Audit Log', href: '/audit-log', icon: Shield },
     { name: 'Settings', href: '/settings', icon: Settings },
   ];
 
@@ -169,20 +177,8 @@ export function Sidebar({ mobileOpen = false, onClose }: SidebarProps) {
           })}
         </nav>
 
-        {/* Footer Portals & Quick Switch */}
+        {/* Footer — owner portal only; tenant-app link removed so owner views never link into the tenant portal */}
         <div className="p-3 border-t border-slate-300 space-y-2">
-          <Link
-            href="/tenant/dashboard"
-            onClick={onClose}
-            className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-300 text-xs font-bold text-slate-900 transition-colors group"
-          >
-            <div className="flex items-center gap-2">
-              <Smartphone className="h-4 w-4 text-emerald-700 stroke-[2.5]" />
-              <span>Tenant App PWA</span>
-            </div>
-            <ExternalLink className="h-3.5 w-3.5 text-slate-600 group-hover:text-emerald-700 transition-colors" />
-          </Link>
-
           <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-300">
             <div className="flex items-center gap-2 text-xs font-bold text-slate-950">
               <Sparkles className="h-3.5 w-3.5 text-indigo-700 stroke-[2.5]" />

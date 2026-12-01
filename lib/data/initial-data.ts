@@ -16,6 +16,13 @@ import {
   StaffAttendance,
   InventoryItem,
   InventoryRequest,
+  SopChecklistItem,
+  StaffLeave,
+  VacateNotice,
+  RoomChangeRequest,
+  MessFeedback,
+  BookingRequest,
+  VisitSchedule,
 } from '@/types/database';
 
 export const getTodayDateStr = () => new Date().toISOString().split('T')[0];
@@ -2968,5 +2975,162 @@ export const INITIAL_INVENTORY_REQUESTS: InventoryRequest[] = [
     estimated_cost: 4500,
     created_at: `${getDateDaysAgo(1)}T09:15:00Z`,
     property_name: 'Cyber City Elite Stays',
+  },
+];
+
+// -------------------------------------------------------------
+// Phase A seeds: SOP checklist, staff leave, vacate notices,
+// room change requests, mess feedback, bookings, visits.
+// NOTE: all 35 seed tenants are 'active', so there are no
+// checked-out tenants to seed refunded deposits for. The
+// deposit ledger is derived from tenants (see getDepositLedger
+// in lib/store.ts) and refunds are recorded via the
+// updateDepositStatus action instead of a seed array.
+// -------------------------------------------------------------
+
+export const INITIAL_SOP_ITEMS: SopChecklistItem[] = [
+  {
+    id: 'sop-1',
+    title: 'Water pump check',
+    detail: 'Check overhead tank level, pump pressure and any leakage at the motor',
+    done: false,
+    date: getTodayDateStr(),
+  },
+  {
+    id: 'sop-2',
+    title: 'Cleaning round',
+    detail: 'Corridors, stairwells and common washrooms swept and mopped',
+    done: false,
+    date: getTodayDateStr(),
+  },
+  {
+    id: 'sop-3',
+    title: 'Mess hygiene check',
+    detail: 'Kitchen surfaces, utensils and drinking water area inspected before lunch',
+    done: false,
+    date: getTodayDateStr(),
+  },
+  {
+    id: 'sop-4',
+    title: 'Evening tiffin count',
+    detail: 'Confirm tomorrow tiffin count with the cook before 8 PM',
+    done: false,
+    date: getTodayDateStr(),
+  },
+];
+
+export const INITIAL_STAFF_LEAVES: StaffLeave[] = [
+  {
+    id: 'leave-1',
+    staff_id: 'st-2',
+    staff_name: 'Ramesh Kumar',
+    from_date: getDateDaysAgo(-4),
+    to_date: getDateDaysAgo(-5),
+    reason: 'Family function in hometown',
+    status: 'pending',
+    created_at: `${getTodayDateStr()}T09:00:00Z`,
+  },
+];
+
+export const INITIAL_VACATE_NOTICES: VacateNotice[] = [
+  {
+    id: 'vac-1',
+    tenant_id: 'ten-6',
+    tenant_name: 'Rahul Verma',
+    property_id: 'prop-1',
+    room_number: '202',
+    notice_date: getTodayDateStr(),
+    vacate_date: getDateDaysAgo(-30),
+    reason: 'Shifting to a PG closer to office in HSR Layout',
+    status: 'submitted',
+    created_at: `${getTodayDateStr()}T10:00:00Z`,
+  },
+];
+
+export const INITIAL_ROOM_CHANGE_REQUESTS: RoomChangeRequest[] = [
+  {
+    id: 'rc-1',
+    tenant_id: 'ten-13',
+    tenant_name: 'Arjun Nair',
+    property_id: 'prop-1',
+    current_room: '202',
+    current_bed: 'Bed C',
+    requested_room: '201',
+    preference: 'Quieter room on a lower floor, single sharing if available',
+    reason: 'Night-shift work, needs a quieter room for daytime sleep',
+    status: 'pending',
+    created_at: `${getTodayDateStr()}T11:00:00Z`,
+  },
+];
+
+export const INITIAL_MESS_FEEDBACK: MessFeedback[] = [
+  {
+    id: 'mf-1',
+    tenant_id: 'ten-1',
+    tenant_name: 'Aarav Sharma',
+    date: getTodayDateStr(),
+    meal: 'dinner',
+    rating: 5,
+    comment: 'Dal fry and jeera rice were fresh and well cooked.',
+    created_at: `${getTodayDateStr()}T20:30:00Z`,
+  },
+  {
+    id: 'mf-2',
+    tenant_id: 'ten-3',
+    tenant_name: 'Pooja Hegde',
+    date: getDateDaysAgo(1),
+    meal: 'lunch',
+    rating: 4,
+    comment: 'Good variety, slightly less salt in the sabzi would help.',
+    created_at: `${getDateDaysAgo(1)}T14:00:00Z`,
+  },
+  {
+    id: 'mf-3',
+    tenant_id: 'ten-11',
+    tenant_name: 'Aditya Roy',
+    date: getDateDaysAgo(2),
+    meal: 'breakfast',
+    rating: 5,
+    comment: 'Poha and boiled eggs on time, tasted great.',
+    created_at: `${getDateDaysAgo(2)}T09:00:00Z`,
+  },
+];
+
+export const INITIAL_BOOKING_REQUESTS: BookingRequest[] = [
+  {
+    id: 'bk-1',
+    property_id: 'prop-1',
+    property_name: 'Royal Palms Luxury Living',
+    name: 'Neha Kapoor',
+    phone: '9812345670',
+    move_in_date: getDateDaysAgo(-9),
+    message: 'Looking for double sharing near Koramangala, budget around Rs 10,000.',
+    status: 'new',
+    created_at: `${getTodayDateStr()}T08:30:00Z`,
+  },
+  {
+    id: 'bk-2',
+    property_id: 'prop-3',
+    property_name: 'Cyber City Elite Stays',
+    name: 'Kabir Singh',
+    phone: '9911223344',
+    move_in_date: getDateDaysAgo(-14),
+    message: 'Working professional, needs a single room with attached bathroom.',
+    status: 'new',
+    created_at: `${getTodayDateStr()}T09:15:00Z`,
+  },
+];
+
+export const INITIAL_VISIT_SCHEDULES: VisitSchedule[] = [
+  {
+    id: 'vs-1',
+    property_id: 'prop-1',
+    property_name: 'Royal Palms Luxury Living',
+    name: 'Neha Kapoor',
+    phone: '9812345670',
+    visit_date: getDateDaysAgo(-2),
+    visit_time: '11:00 AM',
+    status: 'scheduled',
+    created_at: `${getTodayDateStr()}T08:35:00Z`,
   },
 ];

@@ -10,12 +10,13 @@ import {
   UtensilsCrossed,
   Bell,
   User,
-  ArrowLeft,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { logout, useSessionRole } from '@/lib/auth';
 
 export default function TenantLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const role = useSessionRole();
 
   // If on login, do not show tenant navigation bar
   if (pathname === '/tenant/login') {
@@ -45,12 +46,20 @@ export default function TenantLayout({ children }: { children: React.ReactNode }
           </div>
         </div>
 
-        <Link
-          href="/dashboard"
-          className="text-[11px] font-bold text-slate-800 hover:text-slate-950 flex items-center gap-1 bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-lg border border-slate-300 transition-colors"
-        >
-          <ArrowLeft className="h-3 w-3" /> Owner Portal
-        </Link>
+        <div className="flex items-center gap-2">
+          {role === 'tenant' && (
+            <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">
+              Logged in as Tenant
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={() => logout()}
+            className="text-[11px] font-bold text-slate-800 hover:text-slate-950 flex items-center gap-1 bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-lg border border-slate-300 transition-colors"
+          >
+            Logout
+          </button>
+        </div>
       </header>
 
       {/* Main Content Area */}

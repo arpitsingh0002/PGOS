@@ -22,7 +22,12 @@ import { toast } from 'sonner';
 
 export default function TasksPage() {
   const router = useRouter();
-  const { tasks, staff, updateTaskStatus } = usePGStore();
+  const { tasks, staff, updateTaskStatus, closeTaskWithProof } = usePGStore();
+
+  // Photo-proof close form state (file name only; no upload backend)
+  const [proofTaskId, setProofTaskId] = React.useState<string | null>(null);
+  const [proofNote, setProofNote] = React.useState('');
+  const [proofFileName, setProofFileName] = React.useState('');
 
   const columns: { id: Task['status']; label: string; color: string }[] = [
     { id: 'todo', label: 'To Do', color: 'border-slate-300 bg-slate-100/90' },
@@ -35,6 +40,18 @@ export default function TasksPage() {
   const handleMove = (taskId: string, newStatus: Task['status']) => {
     updateTaskStatus(taskId, newStatus);
     toast.success(`Task marked as ${newStatus.toUpperCase()}`);
+  };
+
+  const handleCloseWithProof = (taskId: string) => {
+    if (!proofNote.trim()) {
+      toast.error('Add a short proof note before closing the task.');
+      return;
+    }
+    closeTaskWithProof(taskId, proofNote.trim(), proofFileName || undefined);
+    toast.success('Task closed with proof');
+    setProofTaskId(null);
+    setProofNote('');
+    setProofFileName('');
   };
 
   return (
@@ -125,7 +142,11 @@ export default function TasksPage() {
                           )}
                           {col.id !== 'done' && (
                             <button
-                              onClick={() => handleMove(task.id, 'done')}
+                              onClick={() => {
+                                setProofTaskId(task.id);
+                                setProofNote('');
+                                setProofFileName('');
+                              }}
                               className="text-[10px] font-bold text-emerald-900 hover:text-emerald-950 px-2 py-0.5 rounded bg-emerald-100 hover:bg-emerald-200 border border-emerald-300"
                             >
                               Done ✓
@@ -133,6 +154,66 @@ export default function TasksPage() {
                           )}
                         </div>
                       </div>
+
+                      {/* Closed-with-proof record */}
+                      {task.status === 'done' && task.proof_note && (
+                        <div className="pt-2 border-t border-emerald-200 space-y-1 rounded-lg bg-emerald-50/70 p-2.5">
+                          <span className="text-[10px] font-bold text-emerald-900 flex items-center gap-1">
+                            <CheckCircle2 className="h-3 w-3" /> Closed with proof
+                          </span>
+                          <p className="text-[11px] font-medium text-slate-800">{task.proof_note}</p>
+                          {task.proof_file_name && (
+                            <p className="text-[10px] font-bold text-slate-600">
+                              Photo: {task.proof_file_name}
+                            </p>
+                          )}
+                        </div>
+                      )}
+
+                      {/* Photo-proof close form */}
+                      {proofTaskId === task.id && task.status !== 'done' && (
+                        <div className="pt-3 border-t border-slate-200 space-y-2">
+                          <p className="text-[11px] font-bold text-slate-950">Close with photo proof</p>
+                          <textarea
+                            rows={2}
+                            value={proofNote}
+                            onChange={(e) => setProofNote(e.target.value)}
+                            placeholder="Proof note, e.g. Water tank cleaned and refilled"
+                            className="w-full rounded-lg border border-slate-300 bg-white p-2 text-[11px] font-medium text-slate-950 placeholder:text-slate-500 focus:border-emerald-600 focus:outline-none"
+                          />
+                          <label className="flex items-center justify-between gap-2 rounded-lg border border-dashed border-slate-300 bg-slate-50 px-2.5 py-2 cursor-pointer hover:border-emerald-500">
+                            <span className="text-[11px] font-bold text-slate-700 truncate">
+                              {proofFileName || 'Choose a photo...'}
+                            </span>
+                            <span className="text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded border border-emerald-300 flex-shrink-0">
+                              Browse
+                            </span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={(e) => setProofFileName(e.target.files?.[0]?.name || '')}
+                            />
+                          </label>
+                          <p className="text-[10px] font-semibold text-slate-500">
+                            Demo: file name only, no upload
+                          </p>
+                          <div className="flex items-center gap-2">
+                            <button
+                              onClick={() => handleCloseWithProof(task.id)}
+                              className="text-[11px] font-bold text-white px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700"
+                            >
+                              Close task
+                            </button>
+                            <button
+                              onClick={() => setProofTaskId(null)}
+                              className="text-[11px] font-bold text-slate-800 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>

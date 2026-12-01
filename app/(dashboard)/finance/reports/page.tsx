@@ -11,6 +11,8 @@ import {
   DollarSign,
   PieChart as PieIcon,
   ArrowUpRight,
+  Printer,
+  FileText,
 } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -29,7 +31,7 @@ import {
 import { toast } from 'sonner';
 
 export default function FinancialReportsPage() {
-  const { payments, expenses, properties, buildings } = usePGStore();
+  const { payments, expenses, properties, buildings, allPropertyPnL, rentReminders, toCsv } = usePGStore();
 
   const totalRevenue = payments
     .filter((p) => p.status === 'paid')
@@ -38,6 +40,10 @@ export default function FinancialReportsPage() {
   const totalExpenses = expenses.reduce((s, e) => s + e.amount, 0);
   const netIncome = totalRevenue - totalExpenses;
   const profitMargin = totalRevenue > 0 ? Math.round((netIncome / totalRevenue) * 100) : 0;
+
+  const lateFeeByKey = new Map(
+    rentReminders.map((r) => [`${r.tenant_id}|${r.for_month}`, r.lateFee])
+  );
 
   // Monthly Chart Data
   const chartData = [
@@ -67,6 +73,65 @@ export default function FinancialReportsPage() {
     toast.success('Financial Report CSV exported successfully!');
   };
 
+  // Monthly report: per-property P&L plus rent collection, via the store toCsv helper.
+  const handleDownloadMonthlyReport = () => {
+    const propertyRows = allPropertyPnL.map((row) => ({
+      Section: 'Property P&L',
+      Property: row.property_name,
+      Tenant: '',
+      Month: '',
+      Revenue: row.revenue,
+      Expenses: row.expenses,
+      NOI: row.noi,
+      Amount: '',
+      Status: '',
+      'Late fee': '',
+    }));
+    const totalsRow = {
+      Section: 'Property P&L',
+      Property: 'TOTAL',
+      Tenant: '',
+      Month: '',
+      Revenue: allPropertyPnL.reduce((s, r) => s + r.revenue, 0),
+      Expenses: allPropertyPnL.reduce((s, r) => s + r.expenses, 0),
+      NOI: allPropertyPnL.reduce((s, r) => s + r.noi, 0),
+      Amount: '',
+      Status: '',
+      'Late fee': '',
+    };
+    const rentRows = payments.map((p) => ({
+      Section: 'Rent collection',
+      Property: properties.find((prop) => prop.id === p.property_id)?.name || p.property_id,
+      Tenant: p.tenant_name || 'Resident',
+      Month: p.for_month,
+      Revenue: '',
+      Expenses: '',
+      NOI: '',
+      Amount: p.amount,
+      Status: p.status,
+      'Late fee': lateFeeByKey.get(`${p.tenant_id}|${p.for_month}`) || 0,
+    }));
+    const csv = toCsv([...propertyRows, totalsRow, ...rentRows]);
+    if (!csv) {
+      toast.error('Nothing to export yet.');
+      return;
+    }
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.setAttribute('href', url);
+    link.setAttribute('download', `PGOS_Monthly_Report_${new Date().toISOString().slice(0, 10)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    toast.success('Monthly report CSV downloaded.');
+  };
+
+  const handlePrintSummary = () => {
+    window.print();
+  };
+
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200">
@@ -79,13 +144,30 @@ export default function FinancialReportsPage() {
           </p>
         </div>
 
-        <Button
-          size="sm"
-          onClick={handleExportCSV}
-          className="bg-orange-600 hover:bg-orange-500 gap-1.5 text-xs shadow-md shadow-orange-600/20"
-        >
-          <Download className="h-4 w-4" /> Export CSV Statement
-        </Button>
+        <div className="flex items-center gap-2 flex-wrap print:hidden">
+          <Button
+            size="sm"
+            onClick={handleDownloadMonthlyReport}
+            className="bg-orange-600 hover:bg-orange-500 gap-1.5 text-xs shadow-md shadow-orange-600/20"
+          >
+            <FileText className="h-4 w-4" /> Download monthly report (CSV)
+          </Button>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={handlePrintSummary}
+            className="gap-1.5 text-xs font-bold border border-slate-300 text-slate-900 hover:bg-slate-100"
+          >
+            <Printer className="h-4 w-4" /> Print summary
+          </Button>
+          <Button
+            size="sm"
+            onClick={handleExportCSV}
+            className="bg-orange-600 hover:bg-orange-500 gap-1.5 text-xs shadow-md shadow-orange-600/20"
+          >
+            <Download className="h-4 w-4" /> Export CSV Statement
+          </Button>
+        </div>
       </div>
 
       {/* KPI Cards */}
@@ -116,6 +198,63 @@ export default function FinancialReportsPage() {
           <span className="text-[11px] text-slate-500 mt-1 block">Healthy PG benchmark (&gt;35%)</span>
         </Card>
       </div>
+
+      {/* Printable monthly summary */}
+      <Card className="glass-card" id="printable-summary">
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle className="text-base">Monthly Summary (printable)</CardTitle>
+              <p className="text-xs text-slate-500">
+                Per-property P&amp;L for {new Date().toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}.
+                Late fees are display only and excluded from revenue and NOI.
+              </p>
+            </div>
+            <span className="text-[11px] text-slate-500 font-mono">
+              Generated {new Date().toLocaleDateString('en-IN')}
+            </span>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs min-w-[520px]">
+              <thead className="border-b border-slate-200 bg-slate-100 text-slate-900">
+                <tr>
+                  <th className="p-3 font-black">Property</th>
+                  <th className="p-3 font-black">Revenue</th>
+                  <th className="p-3 font-black">Expenses</th>
+                  <th className="p-3 font-black text-right">NOI</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200 text-slate-900 font-medium">
+                {allPropertyPnL.map((row) => (
+                  <tr key={row.property_id}>
+                    <td className="p-3 font-bold">{row.property_name}</td>
+                    <td className="p-3">{formatINR(row.revenue)}</td>
+                    <td className="p-3">{formatINR(row.expenses)}</td>
+                    <td className={`p-3 text-right font-black ${row.noi >= 0 ? 'text-emerald-700' : 'text-rose-700'}`}>
+                      {formatINR(row.noi)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot className="border-t border-slate-300 font-black text-slate-950">
+                <tr>
+                  <td className="p-3">Total</td>
+                  <td className="p-3">{formatINR(allPropertyPnL.reduce((s, r) => s + r.revenue, 0))}</td>
+                  <td className="p-3">{formatINR(allPropertyPnL.reduce((s, r) => s + r.expenses, 0))}</td>
+                  <td className="p-3 text-right">{formatINR(allPropertyPnL.reduce((s, r) => s + r.noi, 0))}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          <p className="text-[11px] font-semibold text-slate-500 mt-3">
+            Rent collection: {payments.filter((p) => p.status === 'paid').length} paid &bull;{' '}
+            {payments.filter((p) => p.status === 'pending').length} pending &bull; Total late fees (display only){' '}
+            {formatINR(rentReminders.reduce((s, r) => s + r.lateFee, 0))}.
+          </p>
+        </CardContent>
+      </Card>
 
       {/* Recharts Bar Chart */}
       <Card className="glass-card">

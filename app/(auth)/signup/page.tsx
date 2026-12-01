@@ -9,6 +9,7 @@ import { toast } from 'sonner';
 
 import { createClient } from '@/lib/supabase/client';
 import { isSupabaseConfigured } from '@/lib/supabase/db';
+import { setSessionRole } from '@/lib/auth';
 
 export default function SignupPage() {
   const router = useRouter();
@@ -32,6 +33,7 @@ export default function SignupPage() {
       setTimeout(() => {
         setIsLoading(false);
         toast.success('Account created! Welcome to PGOS (Demo Mode).');
+        setSessionRole('owner');
         router.push('/dashboard');
       }, 500);
       return;
@@ -56,6 +58,7 @@ export default function SignupPage() {
           // If error is due to demo/unsupported domain, gracefully succeed in demo mode
           if (error.message.toLowerCase().includes('valid email') || error.message.toLowerCase().includes('not allowed')) {
             toast.success('Account created! Welcome to PGOS (Demo Mode).');
+            setSessionRole('owner');
             router.push('/dashboard');
             return;
           }
@@ -80,6 +83,7 @@ export default function SignupPage() {
 
           if (data.session) {
             toast.success('Account created! Welcome to PGOS.');
+            setSessionRole('owner');
             router.push('/dashboard');
             return;
           } else {
@@ -98,6 +102,7 @@ export default function SignupPage() {
     setTimeout(() => {
       setIsLoading(false);
       toast.success('Account created! Welcome to PGOS (Demo Mode).');
+      setSessionRole('owner');
       router.push('/dashboard');
     }, 500);
   };

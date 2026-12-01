@@ -21,6 +21,20 @@ import {
   InventoryItem,
   InventoryRequest,
   InventoryRequestStatus,
+  Deposit,
+  SopChecklistItem,
+  StaffLeave,
+  StaffLeaveStatus,
+  VacateNotice,
+  VacateNoticeStatus,
+  RoomChangeRequest,
+  RoomChangeStatus,
+  MessFeedback,
+  BookingRequest,
+  BookingStatus,
+  VisitSchedule,
+  VisitStatus,
+  AuditLogEntry,
 } from '@/types/database';
 import {
   isSupabaseConfigured,
@@ -62,6 +76,13 @@ import {
   INITIAL_STAFF_ATTENDANCE,
   INITIAL_INVENTORY_ITEMS,
   INITIAL_INVENTORY_REQUESTS,
+  INITIAL_SOP_ITEMS,
+  INITIAL_STAFF_LEAVES,
+  INITIAL_VACATE_NOTICES,
+  INITIAL_ROOM_CHANGE_REQUESTS,
+  INITIAL_MESS_FEEDBACK,
+  INITIAL_BOOKING_REQUESTS,
+  INITIAL_VISIT_SCHEDULES,
   getTodayDateStr,
   getCurrentMonthStr,
   DEMO_TENANT,
@@ -222,6 +243,199 @@ export function sanitizeTasks(live: Task[], seed: Task[] = INITIAL_TASKS): Task[
   return [...seed, ...kept];
 }
 
+// -------------------------------------------------------------
+// Phase A helpers: late fees, deposits, per-property P&L, CSV.
+// Late fees are a DERIVED display only: they are never added to
+// currentMonthRevenue / netOperatingIncome and no late-fee rows
+// are ever written into the payments list.
+// -------------------------------------------------------------
+
+export const LATE_FEE_PER_DAY = 100;
+export const LATE_FEE_CAP = 1000;
+export const RENT_DUE_DAY = 5;
+
+export function getLateFeeForPayment(
+  payment: Payment,
+  asOfDate: Date = new Date()
+): { daysOverdue: number; lateFee: number } {
+  if (payment.status !== 'pending') return { daysOverdue: 0, lateFee: 0 };
+  const [year, month] = (payment.for_month || '').split('-').map(Number);
+  if (!year || !month) return { daysOverdue: 0, lateFee: 0 };
+  const dueDate = new Date(year, month - 1, RENT_DUE_DAY);
+  const asOf = new Date(asOfDate.getFullYear(), asOfDate.getMonth(), asOfDate.getDate());
+  const diffMs = asOf.getTime() - dueDate.getTime();
+  if (diffMs <= 0) return { daysOverdue: 0, lateFee: 0 };
+  const daysOverdue = Math.floor(diffMs / 86400000);
+  return { daysOverdue, lateFee: Math.min(daysOverdue * LATE_FEE_PER_DAY, LATE_FEE_CAP) };
+}
+
+export function getOverduePayments(payments: Payment[], asOfDate: Date = new Date()): Payment[] {
+  return payments.filter((p) => getLateFeeForPayment(p, asOfDate).daysOverdue > 0);
+}
+
+const MONTH_LABELS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+export interface RentReminder {
+  tenant_id: string;
+  tenant_name: string;
+  property_id: string;
+  property_name: string;
+  for_month: string;
+  month_label: string;
+  amount: number;
+  daysOverdue: number;
+  lateFee: number;
+  message: string;
+}
+
+export function getRentReminders(
+  payments: Payment[],
+  tenants: Tenant[],
+  asOfDate: Date = new Date()
+): RentReminder[] {
+  const reminders: RentReminder[] = [];
+  for (const payment of getOverduePayments(payments, asOfDate)) {
+    const tenant = tenants.find((t) => t.id === payment.tenant_id);
+    if (!tenant) continue;
+    const { daysOverdue, lateFee } = getLateFeeForPayment(payment, asOfDate);
+    const [year, month] = payment.for_month.split('-').map(Number);
+    const month_label = `${MONTH_LABELS[(month || 1) - 1] || ''} ${year || ''}`.trim();
+    const propertyName = tenant.property_name || tenant.property_id;
+    reminders.push({
+      tenant_id: tenant.id,
+      tenant_name: tenant.full_name,
+      property_id: tenant.property_id,
+      property_name: propertyName,
+      for_month: payment.for_month,
+      month_label,
+      amount: payment.amount,
+      daysOverdue,
+      lateFee,
+      message: `Hi ${tenant.full_name}, your rent of Rs ${payment.amount.toLocaleString('en-IN')} for ${month_label} is due. Please pay at the earliest. - ${propertyName}`,
+    });
+  }
+  return reminders;
+}
+
+export interface DepositLedgerEntry {
+  tenant_id: string;
+  name: string;
+  property_id: string;
+  property: string;
+  amount: number;
+  paid_date: string;
+  status: Deposit['status'];
+}
+
+// Deposit ledger derived from tenants. Active tenants are 'held'.
+// A status override recorded via updateDepositStatus (refunded /
+// partially_refunded) wins over the derived default.
+export function getDepositLedger(tenants: Tenant[], deposits: Deposit[] = []): DepositLedgerEntry[] {
+  return tenants
+    .filter((t) => t.security_deposit > 0)
+    .map((t) => {
+      const override = deposits.find((d) => d.tenant_id === t.id);
+      return {
+        tenant_id: t.id,
+        name: t.full_name,
+        property_id: t.property_id,
+        property: t.property_name || t.property_id,
+        amount: t.security_deposit,
+        paid_date: t.joining_date,
+        status: override ? override.status : 'held',
+      };
+    });
+}
+
+export interface PropertyPnL {
+  property_id: string;
+  property_name: string;
+  revenue: number;
+  expenses: number;
+  noi: number;
+}
+
+export function getPropertyPnL(
+  propertyId: string,
+  payments: Payment[],
+  expenses: Expense[]
+): { revenue: number; expenses: number; noi: number } {
+  const revenue = payments
+    .filter((p) => p.property_id === propertyId && p.status === 'paid')
+    .reduce((sum, p) => sum + p.amount, 0);
+  const totalExpenses = expenses
+    .filter((e) => e.property_id === propertyId)
+    .reduce((sum, e) => sum + e.amount, 0);
+  return { revenue, expenses: totalExpenses, noi: revenue - totalExpenses };
+}
+
+export function getAllPropertyPnL(
+  properties: Property[],
+  payments: Payment[],
+  expenses: Expense[]
+): PropertyPnL[] {
+  return properties.map((prop) => ({
+    property_id: prop.id,
+    property_name: prop.name,
+    ...getPropertyPnL(prop.id, payments, expenses),
+  }));
+}
+
+export function toCsv(rows: Record<string, string | number>[]): string {
+  if (rows.length === 0) return '';
+  const headers = Object.keys(rows[0]);
+  const escape = (value: string | number | undefined) =>
+    `"${String(value ?? '').replace(/"/g, '""')}"`;
+  const lines = [
+    headers.map((h) => escape(h)).join(','),
+    ...rows.map((row) => headers.map((h) => escape(row[h])).join(',')),
+  ];
+  return lines.join('\n');
+}
+
+// -------------------------------------------------------------
+// Phase F: audit log seed (recent demo activity; newest first).
+// Details carry no money beyond what the owner already sees on the
+// payments page, and never any password, card, or UPI detail.
+// -------------------------------------------------------------
+const INITIAL_AUDIT_LOG: AuditLogEntry[] = [
+  {
+    id: 'audit-20261201-login',
+    actor: 'Owner (demo)',
+    actor_role: 'owner',
+    action: 'login',
+    detail: 'Owner signed in (demo mode)',
+    created_at: '2026-12-01T04:00:00.000Z',
+  },
+  {
+    id: 'audit-20261130-payment',
+    actor: 'Owner (demo)',
+    actor_role: 'owner',
+    action: 'payment_added',
+    detail: 'Payment added — December 2026 rent',
+    created_at: '2026-11-30T08:15:00.000Z',
+  },
+  {
+    id: 'audit-20261130-task',
+    actor: 'Owner (demo)',
+    actor_role: 'owner',
+    action: 'task_closed',
+    detail: 'Task closed with proof',
+    created_at: '2026-11-30T06:40:00.000Z',
+  },
+  {
+    id: 'audit-20261129-complaint',
+    actor: 'Owner (demo)',
+    actor_role: 'owner',
+    action: 'complaint_status',
+    detail: 'Complaint status changed to resolved',
+    created_at: '2026-11-29T10:20:00.000Z',
+  },
+];
+
 interface StoreState {
   properties: Property[];
   buildings: Building[];
@@ -240,6 +454,16 @@ interface StoreState {
   staffAttendance: StaffAttendance[];
   inventory: InventoryItem[];
   inventoryRequests: InventoryRequest[];
+  deposits: Deposit[];
+  sopItems: SopChecklistItem[];
+  staffLeaves: StaffLeave[];
+  vacateNotices: VacateNotice[];
+  roomChangeRequests: RoomChangeRequest[];
+  messFeedback: MessFeedback[];
+  bookingRequests: BookingRequest[];
+  visitSchedules: VisitSchedule[];
+  // Phase F: audit log (newest first, capped at 200 entries)
+  auditLog: AuditLogEntry[];
   syncStatus: 'local' | 'syncing' | 'synced' | 'error';
   isLiveDB: boolean;
   dataMode: DataMode;
@@ -264,6 +488,15 @@ let storeState: StoreState = {
   staffAttendance: INITIAL_STAFF_ATTENDANCE,
   inventory: INITIAL_INVENTORY_ITEMS,
   inventoryRequests: INITIAL_INVENTORY_REQUESTS,
+  deposits: [],
+  sopItems: INITIAL_SOP_ITEMS,
+  staffLeaves: INITIAL_STAFF_LEAVES,
+  vacateNotices: INITIAL_VACATE_NOTICES,
+  roomChangeRequests: INITIAL_ROOM_CHANGE_REQUESTS,
+  messFeedback: INITIAL_MESS_FEEDBACK,
+  bookingRequests: INITIAL_BOOKING_REQUESTS,
+  visitSchedules: INITIAL_VISIT_SCHEDULES,
+  auditLog: INITIAL_AUDIT_LOG,
   syncStatus: 'local',
   isLiveDB: false,
   dataMode: 'loading',
@@ -349,6 +582,13 @@ function initFromLocalStorage() {
     // Stored rows may be stale live snapshots (Oct payments, 12 tenants,
     // Mar 2025 tasks), so reconcile them with the seed the same way the
     // live sync does; see the demo reconciliation note above.
+    // SOP checklist is date-bound: yesterday's stored items never
+    // carry over, a fresh set is seeded for today instead.
+    const storedSop = safeParseArray('pgos_sop', INITIAL_SOP_ITEMS);
+    const sopItems =
+      storedSop.length > 0 && storedSop[0].date === getTodayDateStr()
+        ? storedSop
+        : INITIAL_SOP_ITEMS;
     updateStore({
       properties: safeParseArray('pgos_properties', INITIAL_PROPERTIES),
       beds: safeParseArray('pgos_beds', INITIAL_BEDS),
@@ -362,6 +602,15 @@ function initFromLocalStorage() {
       staffAttendance: safeParseArray('pgos_staff_attendance', INITIAL_STAFF_ATTENDANCE),
       inventory: safeParseArray('pgos_inventory', INITIAL_INVENTORY_ITEMS),
       inventoryRequests: safeParseArray('pgos_inventory_requests', INITIAL_INVENTORY_REQUESTS),
+      deposits: safeParseArray('pgos_deposits', []),
+      sopItems,
+      staffLeaves: safeParseArray('pgos_staff_leave', INITIAL_STAFF_LEAVES),
+      vacateNotices: safeParseArray('pgos_vacate_notices', INITIAL_VACATE_NOTICES),
+      roomChangeRequests: safeParseArray('pgos_room_change', INITIAL_ROOM_CHANGE_REQUESTS),
+      messFeedback: safeParseArray('pgos_mess_feedback', INITIAL_MESS_FEEDBACK),
+      bookingRequests: safeParseArray('pgos_bookings', INITIAL_BOOKING_REQUESTS),
+      visitSchedules: safeParseArray('pgos_visits', INITIAL_VISIT_SCHEDULES),
+      auditLog: safeParseArray('pgos_audit_log', INITIAL_AUDIT_LOG),
     });
   } catch (err) {
     console.warn('[usePGStore] LocalStorage parse warning:', err);
@@ -513,6 +762,15 @@ export function usePGStore() {
     staffAttendance,
     inventory,
     inventoryRequests,
+    deposits,
+    sopItems,
+    staffLeaves,
+    vacateNotices,
+    roomChangeRequests,
+    messFeedback,
+    bookingRequests,
+    visitSchedules,
+    auditLog,
     syncStatus,
     isLiveDB,
     dataMode,
@@ -580,6 +838,24 @@ export function usePGStore() {
       pendingRentTotal,
     };
   }, [payments, expenses]);
+
+  // -------------------------------------------------------------
+  // Phase A derived selectors (late fees are display-only and
+  // never feed into currentMonthRevenue / netOperatingIncome)
+  // -------------------------------------------------------------
+  const overduePayments = useMemo(() => getOverduePayments(payments), [payments]);
+  const rentReminders = useMemo(
+    () => getRentReminders(payments, tenants),
+    [payments, tenants]
+  );
+  const depositLedger = useMemo(
+    () => getDepositLedger(tenants, deposits),
+    [tenants, deposits]
+  );
+  const allPropertyPnL = useMemo(
+    () => getAllPropertyPnL(properties, payments, expenses),
+    [properties, payments, expenses]
+  );
 
   // Tiffin Metrics
   const { todayTiffins, totalTiffinsOptedToday, tiffinsByCollege, pendingTiffinReturns } = useMemo(() => {
@@ -725,6 +1001,31 @@ export function usePGStore() {
     checkoutTenantDB(tenantId).catch(console.warn);
   };
 
+  // -------------------------------------------------------------
+  // Phase F: audit log — newest first, capped at 200 entries,
+  // persisted under 'pgos_audit_log'. Actor defaults to the demo
+  // owner; pass the real actor when the caller knows it.
+  // -------------------------------------------------------------
+  const addAuditLog = (
+    action: string,
+    detail?: string,
+    actor: string = 'Owner (demo)',
+    actor_role: AuditLogEntry['actor_role'] = 'owner'
+  ) => {
+    const entry: AuditLogEntry = {
+      id: `audit-${Date.now()}`,
+      actor,
+      actor_role,
+      action,
+      detail,
+      created_at: new Date().toISOString(),
+    };
+    const updated = [entry, ...auditLog].slice(0, 200);
+    updateStore({ auditLog: updated });
+    saveToStorage('pgos_audit_log', updated);
+    return entry;
+  };
+
   const addPayment = (newPay: Omit<Payment, 'id' | 'created_at' | 'receipt_number'>) => {
     const receiptNum = `RCP-${new Date().toISOString().slice(0, 7).replace('-', '')}-${Math.floor(10000 + Math.random() * 90000)}`;
     const pay: Payment = {
@@ -737,6 +1038,7 @@ export function usePGStore() {
     updateStore({ payments: updated });
     saveToStorage('pgos_payments', updated);
     insertPaymentDB(pay).catch(console.warn);
+    addAuditLog('payment_added', `Payment added — ${newPay.payment_type} for ${newPay.for_month}`);
     return pay;
   };
 
@@ -781,6 +1083,7 @@ export function usePGStore() {
     updateStore({ complaints: updated });
     saveToStorage('pgos_complaints', updated);
     updateComplaintDB(id, status, resolution_notes).catch(console.warn);
+    addAuditLog('complaint_status', `Complaint ${id} status changed to ${status}`);
   };
 
   const addStaff = (newStaff: Omit<Staff, 'id'>) => {
@@ -806,6 +1109,7 @@ export function usePGStore() {
     updateStore({ tasks: updated });
     saveToStorage('pgos_tasks', updated);
     updateTaskStatusDB(id, status).catch(console.warn);
+    addAuditLog('task_status', `Task ${id} status changed to ${status}`);
   };
 
   const addNotice = (newNotice: Omit<Notice, 'id' | 'created_at'>) => {
@@ -1086,6 +1390,221 @@ export function usePGStore() {
     saveToStorage('pgos_tenants', updated);
   };
 
+  // -------------------------------------------------------------
+  // Phase A actions
+  // -------------------------------------------------------------
+
+  const recordCashRent = (tenantId: string, amount: number, date: string) => {
+    const tenant = tenants.find((t) => t.id === tenantId);
+    if (!tenant) return null;
+    return addPayment({
+      property_id: tenant.property_id,
+      tenant_id: tenantId,
+      amount,
+      payment_type: 'rent',
+      for_month: date.slice(0, 7),
+      payment_date: date,
+      status: 'paid',
+      payment_mode: 'Cash',
+    });
+  };
+
+  const updateDepositStatus = (
+    tenantId: string,
+    status: Deposit['status'],
+    deduction: number = 0,
+    refundAmount?: number,
+    notes?: string
+  ) => {
+    const tenant = tenants.find((t) => t.id === tenantId);
+    if (!tenant) return null;
+    const existing = deposits.find((d) => d.tenant_id === tenantId);
+    const amount = tenant.security_deposit;
+    const record: Deposit = {
+      id: existing ? existing.id : `dep-${Date.now()}`,
+      tenant_id: tenantId,
+      property_id: tenant.property_id,
+      amount,
+      status,
+      deduction,
+      refund_amount:
+        refundAmount !== undefined
+          ? refundAmount
+          : status === 'refunded'
+            ? Math.max(0, amount - deduction)
+            : 0,
+      notes: notes !== undefined ? notes : existing?.notes,
+      created_at: existing ? existing.created_at : new Date().toISOString(),
+    };
+    const updated = existing
+      ? deposits.map((d) => (d.tenant_id === tenantId ? record : d))
+      : [record, ...deposits];
+    updateStore({ deposits: updated });
+    saveToStorage('pgos_deposits', updated);
+    return record;
+  };
+
+  const toggleSopItem = (id: string) => {
+    const updated = sopItems.map((item) =>
+      item.id === id ? { ...item, done: !item.done } : item
+    );
+    updateStore({ sopItems: updated });
+    saveToStorage('pgos_sop', updated);
+    return updated;
+  };
+
+  const resetSopForToday = () => {
+    const today = getTodayDateStr();
+    if (sopItems.length > 0 && sopItems[0].date === today) return sopItems;
+    const fresh = INITIAL_SOP_ITEMS.map((item) => ({ ...item, date: today, done: false }));
+    updateStore({ sopItems: fresh });
+    saveToStorage('pgos_sop', fresh);
+    return fresh;
+  };
+
+  const requestStaffLeave = (
+    input: Omit<StaffLeave, 'id' | 'created_at' | 'status'>
+  ) => {
+    const leave: StaffLeave = {
+      ...input,
+      id: `leave-${Date.now()}`,
+      status: 'pending',
+      created_at: new Date().toISOString(),
+    };
+    const updated = [leave, ...staffLeaves];
+    updateStore({ staffLeaves: updated });
+    saveToStorage('pgos_staff_leave', updated);
+    return leave;
+  };
+
+  const updateLeaveStatus = (id: string, status: StaffLeaveStatus) => {
+    const updated = staffLeaves.map((l) => (l.id === id ? { ...l, status } : l));
+    updateStore({ staffLeaves: updated });
+    saveToStorage('pgos_staff_leave', updated);
+    return updated;
+  };
+
+  const submitVacateNotice = (
+    input: Omit<VacateNotice, 'id' | 'created_at' | 'status'>
+  ) => {
+    const notice: VacateNotice = {
+      ...input,
+      id: `vac-${Date.now()}`,
+      status: 'submitted',
+      created_at: new Date().toISOString(),
+    };
+    const updated = [notice, ...vacateNotices];
+    updateStore({ vacateNotices: updated });
+    saveToStorage('pgos_vacate_notices', updated);
+    return notice;
+  };
+
+  const updateVacateNoticeStatus = (id: string, status: VacateNoticeStatus) => {
+    const updated = vacateNotices.map((n) => (n.id === id ? { ...n, status } : n));
+    updateStore({ vacateNotices: updated });
+    saveToStorage('pgos_vacate_notices', updated);
+    return updated;
+  };
+
+  const submitRoomChangeRequest = (
+    input: Omit<RoomChangeRequest, 'id' | 'created_at' | 'status'>
+  ) => {
+    const req: RoomChangeRequest = {
+      ...input,
+      id: `rc-${Date.now()}`,
+      status: 'pending',
+      created_at: new Date().toISOString(),
+    };
+    const updated = [req, ...roomChangeRequests];
+    updateStore({ roomChangeRequests: updated });
+    saveToStorage('pgos_room_change', updated);
+    return req;
+  };
+
+  const updateRoomChangeStatus = (id: string, status: RoomChangeStatus) => {
+    const updated = roomChangeRequests.map((r) => (r.id === id ? { ...r, status } : r));
+    updateStore({ roomChangeRequests: updated });
+    saveToStorage('pgos_room_change', updated);
+    return updated;
+  };
+
+  const addMessFeedback = (
+    input: Omit<MessFeedback, 'id' | 'created_at'>
+  ) => {
+    const feedback: MessFeedback = {
+      ...input,
+      id: `mf-${Date.now()}`,
+      created_at: new Date().toISOString(),
+    };
+    const updated = [feedback, ...messFeedback];
+    updateStore({ messFeedback: updated });
+    saveToStorage('pgos_mess_feedback', updated);
+    return feedback;
+  };
+
+  const submitBookingRequest = (
+    input: Omit<BookingRequest, 'id' | 'created_at' | 'status'>
+  ) => {
+    const booking: BookingRequest = {
+      ...input,
+      id: `bk-${Date.now()}`,
+      status: 'new',
+      created_at: new Date().toISOString(),
+    };
+    const updated = [booking, ...bookingRequests];
+    updateStore({ bookingRequests: updated });
+    saveToStorage('pgos_bookings', updated);
+    return booking;
+  };
+
+  const updateBookingStatus = (id: string, status: BookingStatus) => {
+    const updated = bookingRequests.map((b) => (b.id === id ? { ...b, status } : b));
+    updateStore({ bookingRequests: updated });
+    saveToStorage('pgos_bookings', updated);
+    return updated;
+  };
+
+  const scheduleVisit = (
+    input: Omit<VisitSchedule, 'id' | 'created_at' | 'status'>
+  ) => {
+    const visit: VisitSchedule = {
+      ...input,
+      id: `vs-${Date.now()}`,
+      status: 'scheduled',
+      created_at: new Date().toISOString(),
+    };
+    const updated = [visit, ...visitSchedules];
+    updateStore({ visitSchedules: updated });
+    saveToStorage('pgos_visits', updated);
+    return visit;
+  };
+
+  const updateVisitStatus = (id: string, status: VisitStatus) => {
+    const updated = visitSchedules.map((v) => (v.id === id ? { ...v, status } : v));
+    updateStore({ visitSchedules: updated });
+    saveToStorage('pgos_visits', updated);
+    return updated;
+  };
+
+  const closeTaskWithProof = (id: string, proofNote: string, proofFileName?: string) => {
+    const updated = tasks.map((t) =>
+      t.id === id
+        ? {
+            ...t,
+            status: 'done' as const,
+            proof_note: proofNote,
+            proof_file_name: proofFileName,
+            proof_attached_at: new Date().toISOString(),
+          }
+        : t
+    );
+    updateStore({ tasks: updated });
+    saveToStorage('pgos_tasks', updated);
+    updateTaskStatusDB(id, 'done').catch(console.warn);
+    addAuditLog('task_closed', `Task ${id} closed with proof`);
+    return updated;
+  };
+
   return {
     isClient,
     properties: enrichedProperties,
@@ -1166,5 +1685,52 @@ export function usePGStore() {
     addInventoryRequest,
     updateInventoryRequestStatus,
     deleteInventoryRequest,
+    // Phase A: late fees (derived display only), deposits, P&L
+    overduePayments,
+    rentReminders,
+    getLateFeeForPayment,
+    getOverduePayments,
+    getRentReminders,
+    deposits,
+    depositLedger,
+    getDepositLedger,
+    updateDepositStatus,
+    getPropertyPnL: (propertyId: string) => getPropertyPnL(propertyId, payments, expenses),
+    getAllPropertyPnL: () => getAllPropertyPnL(properties, payments, expenses),
+    allPropertyPnL,
+    recordCashRent,
+    toCsv,
+    // Phase A: SOP daily checklist
+    sopItems,
+    toggleSopItem,
+    resetSopForToday,
+    // Phase A: staff leave
+    staffLeaves,
+    requestStaffLeave,
+    updateLeaveStatus,
+    // Phase A: vacate notices
+    vacateNotices,
+    submitVacateNotice,
+    updateVacateNoticeStatus,
+    // Phase A: room change requests
+    roomChangeRequests,
+    submitRoomChangeRequest,
+    updateRoomChangeStatus,
+    // Phase A: mess feedback
+    messFeedback,
+    addMessFeedback,
+    // Phase A: booking requests
+    bookingRequests,
+    submitBookingRequest,
+    updateBookingStatus,
+    // Phase A: visit schedules
+    visitSchedules,
+    scheduleVisit,
+    updateVisitStatus,
+    // Phase A: task photo proof
+    closeTaskWithProof,
+    // Phase F: audit log (owner-visible, localStorage-backed)
+    auditLog,
+    addAuditLog,
   };
 }

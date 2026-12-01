@@ -85,6 +85,15 @@ export default function ManagerDashboardPage() {
     addComplaint,
     addStaff,
     dataMode,
+    sopItems,
+    toggleSopItem,
+    resetSopForToday,
+    staffLeaves,
+    updateLeaveStatus,
+    bookingRequests,
+    visitSchedules,
+    vacateNotices,
+    roomChangeRequests,
   } = usePGStore();
 
   const [selectedBranchId, setSelectedBranchId] = React.useState('prop-1');
@@ -425,6 +434,10 @@ export default function ManagerDashboardPage() {
   };
 
   const completedChecklistCount = checklist.filter((c) => c.done).length;
+
+  // Store-backed daily SOP checklist (Phase A sopItems) and pending leaves.
+  const sopDoneCount = sopItems.filter((item) => item.done).length;
+  const pendingLeaves = staffLeaves.filter((l) => l.status === 'pending');
 
   if (dataMode === 'loading') {
     return (
@@ -1226,6 +1239,78 @@ export default function ManagerDashboardPage() {
               );
             })}
           </div>
+
+          {/* Pending staff leave requests */}
+          <Card className="glass-card border-slate-800">
+            <CardHeader className="pb-3 border-b border-slate-800">
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-base font-semibold text-white flex items-center gap-2">
+                  <Calendar className="h-4 w-4 text-indigo-400" />
+                  Staff Leave Requests
+                </CardTitle>
+                <Badge className="bg-amber-500/10 text-amber-400 border-amber-500/20 text-xs">
+                  {pendingLeaves.length} pending
+                </Badge>
+              </div>
+            </CardHeader>
+            <CardContent className="pt-4 space-y-2.5">
+              {staffLeaves.length === 0 ? (
+                <p className="text-xs text-slate-400">No leave requests on record.</p>
+              ) : (
+                staffLeaves.map((leave) => (
+                  <div
+                    key={leave.id}
+                    className="p-3 rounded-xl border border-slate-800 bg-slate-900/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  >
+                    <div className="text-xs">
+                      <p className="font-bold text-white text-sm">{leave.staff_name}</p>
+                      <p className="text-slate-400 mt-0.5">
+                        {formatDate(leave.from_date)} to {formatDate(leave.to_date)} &bull; {leave.reason}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Badge
+                        className={`text-[10px] capitalize px-2 py-0.5 ${
+                          leave.status === 'approved'
+                            ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
+                            : leave.status === 'rejected'
+                            ? 'bg-rose-500/10 text-rose-400 border-rose-500/30'
+                            : 'bg-amber-500/10 text-amber-400 border-amber-500/30'
+                        }`}
+                      >
+                        {leave.status}
+                      </Badge>
+                      {leave.status === 'pending' && (
+                        <>
+                          <Button
+                            size="sm"
+                            onClick={() => {
+                              updateLeaveStatus(leave.id, 'approved');
+                              toast.success(`Leave approved for ${leave.staff_name}.`);
+                            }}
+                            className="bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] h-7 px-2.5"
+                          >
+                            Approve
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            onClick={() => {
+                              updateLeaveStatus(leave.id, 'rejected');
+                              toast.success(`Leave rejected for ${leave.staff_name}.`);
+                            }}
+                            className="bg-rose-600 hover:bg-rose-500 text-white text-[11px] h-7 px-2.5"
+                          >
+                            Reject
+                          </Button>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                ))
+              )}
+            </CardContent>
+          </Card>
         </div>
       )}
 
@@ -1622,7 +1707,69 @@ export default function ManagerDashboardPage() {
           TAB 6: DAILY SOP & VISITOR GATE PASS
       ------------------------------------------------------------- */}
       {activeTab === 'sop' && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="space-y-6">
+          {/* Today's checklist (shared store checklist, resets daily) */}
+          <Card className="glass-card border-slate-800">
+            <CardHeader className="pb-3 border-b border-slate-800">
+              <div className="flex items-center justify-between flex-wrap gap-2">
+                <CardTitle className="text-base font-semibold text-white flex items-center gap-2">
+                  <ClipboardList className="h-4 w-4 text-indigo-400" />
+                  Today&apos;s checklist
+                </CardTitle>
+                <div className="flex items-center gap-2">
+                  <Badge className="bg-indigo-500/10 text-indigo-400 border-indigo-500/20 text-xs">
+                    {sopDoneCount}/{sopItems.length} done
+                  </Badge>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => {
+                      resetSopForToday();
+                      toast.success('Checklist reset for today.');
+                    }}
+                    className="text-[11px] h-7 gap-1"
+                  >
+                    <RefreshCw className="h-3 w-3" /> Reset for today
+                  </Button>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent className="pt-4 space-y-2.5">
+              <div className="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+                <div
+                  className="bg-indigo-500 h-1.5 rounded-full transition-all"
+                  style={{ width: `${sopItems.length > 0 ? (sopDoneCount / sopItems.length) * 100 : 0}%` }}
+                />
+              </div>
+              {sopItems.map((item) => (
+                <label
+                  key={item.id}
+                  className={`p-3 rounded-xl border flex items-center gap-3 cursor-pointer transition-all ${
+                    item.done
+                      ? 'bg-slate-900/40 border-slate-800/80 text-slate-400'
+                      : 'bg-slate-900/90 border-slate-700/80 text-white hover:border-indigo-500/50'
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={item.done}
+                    onChange={() => toggleSopItem(item.id)}
+                    className="h-4 w-4 accent-indigo-600 cursor-pointer"
+                  />
+                  <span className="flex-1">
+                    <span className={`text-xs block ${item.done ? 'line-through text-slate-500' : 'font-medium'}`}>
+                      {item.title}
+                    </span>
+                    {item.detail && (
+                      <span className="text-[11px] text-slate-400 block mt-0.5">{item.detail}</span>
+                    )}
+                  </span>
+                </label>
+              ))}
+            </CardContent>
+          </Card>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <Card className="glass-card border-slate-800">
             <CardHeader className="pb-3 border-b border-slate-800">
               <div className="flex items-center justify-between">
@@ -1760,7 +1907,141 @@ export default function ManagerDashboardPage() {
             </CardContent>
           </Card>
         </div>
+        </div>
       )}
+
+      {/* -------------------------------------------------------------
+          OWNER VISIBILITY: NEW REQUESTS (READ-ONLY)
+          Approve / reject actions live on each request's own page.
+      ------------------------------------------------------------- */}
+      <div className="space-y-4">
+        <div className="flex items-center justify-between gap-3 pb-2 border-b border-slate-800">
+          <h2 className="text-base font-semibold text-white flex items-center gap-2">
+            <Eye className="h-4 w-4 text-indigo-400" />
+            New Requests Awaiting Owner Review
+          </h2>
+          <span className="text-[11px] text-slate-400">Read-only here &bull; actions on each request&apos;s own page</span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {/* Booking requests */}
+          <Card className="glass-card border-slate-800 p-4">
+            <h3 className="text-sm font-bold text-white flex items-center gap-2">
+              <Users className="h-4 w-4 text-indigo-400" /> Booking Requests
+              <Badge className="bg-indigo-500/10 text-indigo-400 border-indigo-500/20 text-[10px]">
+                {bookingRequests.filter((b) => b.status === 'new').length} new
+              </Badge>
+            </h3>
+            <div className="mt-3 space-y-2">
+              {bookingRequests.length === 0 && (
+                <p className="text-xs text-slate-400">No booking requests.</p>
+              )}
+              {bookingRequests.map((b) => (
+                <div key={b.id} className="p-2.5 rounded-lg bg-slate-900/60 border border-slate-800 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-white">{b.name}</span>
+                    <Badge className="bg-amber-500/10 text-amber-400 border-amber-500/30 text-[10px] capitalize">
+                      {b.status.replace('_', ' ')}
+                    </Badge>
+                  </div>
+                  <p className="text-slate-400 mt-1">
+                    {b.property_name} &bull; Move-in {formatDate(b.move_in_date)} &bull; {b.phone}
+                  </p>
+                  {b.message && <p className="text-slate-300 mt-1">{b.message}</p>}
+                </div>
+              ))}
+            </div>
+          </Card>
+
+          {/* Visit schedules */}
+          <Card className="glass-card border-slate-800 p-4">
+            <h3 className="text-sm font-bold text-white flex items-center gap-2">
+              <Calendar className="h-4 w-4 text-indigo-400" /> Scheduled Visits
+              <Badge className="bg-indigo-500/10 text-indigo-400 border-indigo-500/20 text-[10px]">
+                {visitSchedules.filter((v) => v.status === 'scheduled').length} scheduled
+              </Badge>
+            </h3>
+            <div className="mt-3 space-y-2">
+              {visitSchedules.length === 0 && (
+                <p className="text-xs text-slate-400">No visits scheduled.</p>
+              )}
+              {visitSchedules.map((v) => (
+                <div key={v.id} className="p-2.5 rounded-lg bg-slate-900/60 border border-slate-800 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-white">{v.name}</span>
+                    <Badge className="bg-amber-500/10 text-amber-400 border-amber-500/30 text-[10px] capitalize">
+                      {v.status}
+                    </Badge>
+                  </div>
+                  <p className="text-slate-400 mt-1">
+                    {v.property_name} &bull; {formatDate(v.visit_date)} at {v.visit_time} &bull; {v.phone}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </Card>
+
+          {/* Vacate notices */}
+          <Card className="glass-card border-slate-800 p-4">
+            <h3 className="text-sm font-bold text-white flex items-center gap-2">
+              <LogOut className="h-4 w-4 text-indigo-400" /> Vacate Notices
+              <Badge className="bg-indigo-500/10 text-indigo-400 border-indigo-500/20 text-[10px]">
+                {vacateNotices.filter((n) => n.status === 'submitted').length} submitted
+              </Badge>
+            </h3>
+            <div className="mt-3 space-y-2">
+              {vacateNotices.length === 0 && (
+                <p className="text-xs text-slate-400">No vacate notices.</p>
+              )}
+              {vacateNotices.map((n) => (
+                <div key={n.id} className="p-2.5 rounded-lg bg-slate-900/60 border border-slate-800 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-white">
+                      {n.tenant_name} {n.room_number ? `(Room ${n.room_number})` : ''}
+                    </span>
+                    <Badge className="bg-amber-500/10 text-amber-400 border-amber-500/30 text-[10px] capitalize">
+                      {n.status}
+                    </Badge>
+                  </div>
+                  <p className="text-slate-400 mt-1">
+                    Vacating {formatDate(n.vacate_date)} &bull; Notice {formatDate(n.notice_date)}
+                  </p>
+                  <p className="text-slate-300 mt-1">{n.reason}</p>
+                </div>
+              ))}
+            </div>
+          </Card>
+
+          {/* Room change requests */}
+          <Card className="glass-card border-slate-800 p-4">
+            <h3 className="text-sm font-bold text-white flex items-center gap-2">
+              <DoorOpen className="h-4 w-4 text-indigo-400" /> Room Change Requests
+              <Badge className="bg-indigo-500/10 text-indigo-400 border-indigo-500/20 text-[10px]">
+                {roomChangeRequests.filter((r) => r.status === 'pending').length} pending
+              </Badge>
+            </h3>
+            <div className="mt-3 space-y-2">
+              {roomChangeRequests.length === 0 && (
+                <p className="text-xs text-slate-400">No room change requests.</p>
+              )}
+              {roomChangeRequests.map((r) => (
+                <div key={r.id} className="p-2.5 rounded-lg bg-slate-900/60 border border-slate-800 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-white">{r.tenant_name}</span>
+                    <Badge className="bg-amber-500/10 text-amber-400 border-amber-500/30 text-[10px] capitalize">
+                      {r.status}
+                    </Badge>
+                  </div>
+                  <p className="text-slate-400 mt-1">
+                    Room {r.current_room} ({r.current_bed}) to Room {r.requested_room || 'any'}
+                  </p>
+                  <p className="text-slate-300 mt-1">{r.reason}</p>
+                </div>
+              ))}
+            </div>
+          </Card>
+        </div>
+      </div>
 
       {/* -------------------------------------------------------------
           MODAL: REQUEST REQUIRED INVENTORY (URGENT / NORMAL PRIORITY)

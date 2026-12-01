@@ -81,6 +81,8 @@ export default function CentralInventoryPage() {
   });
 
   const lowStockItems = filteredItems.filter((i) => i.quantity <= i.min_threshold);
+  // Low-stock alert ignores the property/category filters so nothing low is hidden.
+  const allLowStockItems = (inventory || []).filter((i) => i.quantity <= i.min_threshold);
   const totalValuation = filteredItems.reduce(
     (sum, i) => sum + i.quantity * (i.cost_per_unit || 0),
     0
@@ -220,6 +222,44 @@ export default function CentralInventoryPage() {
           >
             Review Urgent Indents
           </Button>
+        </div>
+      )}
+
+      {/* Low-stock alert banner */}
+      {allLowStockItems.length > 0 && (
+        <div className="bg-amber-50 border-2 border-amber-400 rounded-xl p-4 shadow-sm">
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="h-5 w-5 text-amber-700 flex-shrink-0" />
+            <h2 className="text-sm font-black text-amber-950">
+              Low stock alert: {allLowStockItems.length} item{allLowStockItems.length > 1 ? 's' : ''} at or below minimum
+            </h2>
+          </div>
+          <ul className="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+            {allLowStockItems.map((item) => {
+              const prop = properties.find((p) => p.id === item.property_id);
+              return (
+                <li
+                  key={item.id}
+                  className="bg-white border border-amber-300 rounded-lg px-3 py-2 text-xs font-bold text-slate-950 flex items-center justify-between gap-2"
+                >
+                  <span className="min-w-0">
+                    {item.name}
+                    <span className="block text-[11px] font-semibold text-slate-600">
+                      {prop?.name || 'All properties'}
+                    </span>
+                  </span>
+                  <span className="text-right flex-shrink-0">
+                    <span className="text-rose-700">
+                      {item.quantity} {item.unit}
+                    </span>
+                    <span className="block text-[11px] font-semibold text-slate-600">
+                      Min {item.min_threshold} {item.unit}
+                    </span>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       )}
 

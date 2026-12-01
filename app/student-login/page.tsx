@@ -24,6 +24,7 @@ import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { createClient } from '@/lib/supabase/client';
 import { isSupabaseConfigured } from '@/lib/supabase/db';
+import { setSessionRole } from '@/lib/auth';
 
 export default function StudentLoginPage() {
   const router = useRouter();
@@ -85,6 +86,7 @@ export default function StudentLoginPage() {
           toast.info(`Supabase Auth: ${error.message}. Connecting via Student Demo Profile...`);
         } else if (data?.user) {
           toast.success(`Welcome back, ${data.user.email}!`);
+          setSessionRole('tenant');
           router.push('/tenant/dashboard');
           return;
         }
@@ -93,10 +95,11 @@ export default function StudentLoginPage() {
       }
     }
 
-    // Demo / Verified Student Resident session
+    // Demo / Verified Student Resident session (tenant role only)
     setTimeout(() => {
       setIsLoading(false);
       toast.success('Login Successful! Welcome to Student Portal.');
+      setSessionRole('tenant');
       router.push('/tenant/dashboard');
     }, 600);
   };
@@ -124,13 +127,15 @@ export default function StudentLoginPage() {
     setTimeout(() => {
       setIsLoading(false);
       toast.success('Mobile verified! Welcome Aarav Sharma (Room 101)');
+      setSessionRole('tenant');
       router.push('/tenant/dashboard');
     }, 500);
   };
 
-  // Quick 1-Click Demo Profiles for testing
+  // Quick 1-Click Demo Profiles for testing (tenant role only)
   const handleQuickLogin = (name: string, room: string, id: string) => {
     toast.success(`Logged in as ${name} (${room})!`);
+    setSessionRole('tenant');
     router.push('/tenant/dashboard');
   };
 

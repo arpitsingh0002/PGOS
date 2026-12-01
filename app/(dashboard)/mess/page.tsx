@@ -14,11 +14,17 @@ import {
   CheckCircle2,
   Package,
   GraduationCap,
+  Star,
+  MessageSquareText,
 } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { usePGStore } from '@/lib/store';
-import { formatINR } from '@/lib/utils/format';
+import { DEMO_TENANT } from '@/lib/data/initial-data';
+import { formatINR, formatDate } from '@/lib/utils/format';
+import { toast } from 'sonner';
+import { MessMeal } from '@/types/database';
 
 export default function MessOverviewPage() {
   const {
@@ -28,12 +34,43 @@ export default function MessOverviewPage() {
     totalTiffinsOptedToday,
     tiffinsByCollege,
     pendingTiffinReturns,
+    messFeedback,
+    addMessFeedback,
   } = usePGStore();
   const messBuildings = buildings.filter((b) => b.has_mess);
 
   const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
   const todayDay = days[new Date().getDay() === 0 ? 6 : new Date().getDay() - 1];
   const todaysMenu = messMenus.find((m) => m.day_of_week === todayDay) || messMenus[0];
+
+  // Mess feedback form (rated as the demo tenant, Aarav Sharma)
+  const [fbMeal, setFbMeal] = React.useState<MessMeal>('lunch');
+  const [fbRating, setFbRating] = React.useState(0);
+  const [fbComment, setFbComment] = React.useState('');
+
+  const averageRating =
+    messFeedback.length > 0
+      ? messFeedback.reduce((sum, f) => sum + f.rating, 0) / messFeedback.length
+      : 0;
+
+  const handleFeedbackSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (fbRating < 1 || fbRating > 5) {
+      toast.error('Pick a star rating from 1 to 5.');
+      return;
+    }
+    addMessFeedback({
+      tenant_id: DEMO_TENANT.id,
+      tenant_name: DEMO_TENANT.full_name,
+      date: new Date().toISOString().slice(0, 10),
+      meal: fbMeal,
+      rating: fbRating,
+      comment: fbComment.trim() || undefined,
+    });
+    toast.success(`Thanks, ${DEMO_TENANT.full_name.split(' ')[0]}! Your ${fbMeal} feedback is saved.`);
+    setFbRating(0);
+    setFbComment('');
+  };
 
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
@@ -168,6 +205,111 @@ export default function MessOverviewPage() {
             <span>{todaysMenu.special_notes}</span>
           </div>
         )}
+      </Card>
+
+      {/* Mess Feedback */}
+      <Card className="glass-card border-slate-300 shadow-sm p-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200">
+          <div className="flex items-center gap-2.5">
+            <div className="h-9 w-9 rounded-xl bg-amber-100 text-amber-900 flex items-center justify-center font-bold border border-amber-300">
+              <MessageSquareText className="h-5 w-5 stroke-[2.5]" />
+            </div>
+            <div>
+              <h3 className="text-base font-black text-slate-950">Mess feedback</h3>
+              <p className="text-xs font-bold text-slate-700">Rate today&apos;s food — as {DEMO_TENANT.full_name} (Room {DEMO_TENANT.room_number})</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="flex items-center gap-0.5">
+              {[1, 2, 3, 4, 5].map((s) => (
+                <Star
+                  key={s}
+                  className={`h-4 w-4 ${s <= Math.round(averageRating) ? 'fill-amber-400 text-amber-500' : 'fill-slate-200 text-slate-300'}`}
+                />
+              ))}
+            </span>
+            <span className="text-sm font-black text-slate-950">{averageRating.toFixed(1)}</span>
+            <span className="text-xs font-bold text-slate-600">({messFeedback.length} ratings)</span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-4">
+          <form onSubmit={handleFeedbackSubmit} className="space-y-3">
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-slate-800">Meal</label>
+              <select
+                value={fbMeal}
+                onChange={(e) => setFbMeal(e.target.value as MessMeal)}
+                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-950 focus:outline-none focus:border-indigo-600"
+              >
+                <option value="breakfast">Breakfast</option>
+                <option value="lunch">Lunch</option>
+                <option value="snacks">Evening snacks</option>
+                <option value="dinner">Dinner</option>
+              </select>
+            </div>
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-slate-800">Your rating (1–5 stars)</label>
+              <div className="flex items-center gap-1">
+                {[1, 2, 3, 4, 5].map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => setFbRating(s)}
+                    aria-label={`${s} star${s > 1 ? 's' : ''}`}
+                    className="p-0.5 hover:scale-110 transition-transform"
+                  >
+                    <Star
+                      className={`h-7 w-7 ${s <= fbRating ? 'fill-amber-400 text-amber-500' : 'fill-slate-200 text-slate-300'}`}
+                    />
+                  </button>
+                ))}
+                {fbRating > 0 && (
+                  <span className="text-xs font-bold text-slate-800 ml-2">{fbRating} / 5</span>
+                )}
+              </div>
+            </div>
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-slate-800">Comment (optional)</label>
+              <textarea
+                rows={2}
+                value={fbComment}
+                onChange={(e) => setFbComment(e.target.value)}
+                placeholder="How was the food today?"
+                className="w-full rounded-xl border border-slate-300 bg-white p-2.5 text-xs font-semibold text-slate-950 placeholder:text-slate-500 focus:border-indigo-600 focus:outline-none"
+              />
+            </div>
+            <Button type="submit" size="sm" className="bg-orange-600 hover:bg-orange-500 text-white font-bold text-xs">
+              Submit feedback
+            </Button>
+          </form>
+
+          <div className="space-y-2.5">
+            <h4 className="text-xs font-bold text-slate-950 uppercase tracking-wider">Recent feedback</h4>
+            {messFeedback.slice(0, 5).map((f) => (
+              <div key={f.id} className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-slate-950">
+                    {f.tenant_name} &bull; <span className="capitalize">{f.meal}</span>
+                  </span>
+                  <span className="flex items-center gap-0.5 flex-shrink-0">
+                    {[1, 2, 3, 4, 5].map((s) => (
+                      <Star
+                        key={s}
+                        className={`h-3 w-3 ${s <= f.rating ? 'fill-amber-400 text-amber-500' : 'fill-slate-200 text-slate-300'}`}
+                      />
+                    ))}
+                  </span>
+                </div>
+                {f.comment && <p className="text-[11px] font-medium text-slate-700">{f.comment}</p>}
+                <p className="text-[10px] font-bold text-slate-500">{formatDate(f.date)}</p>
+              </div>
+            ))}
+            {messFeedback.length === 0 && (
+              <p className="text-xs font-bold text-slate-500 py-4 text-center">No feedback yet — be the first to rate today&apos;s food.</p>
+            )}
+          </div>
+        </div>
       </Card>
 
       {/* Buildings with Active Mess */}

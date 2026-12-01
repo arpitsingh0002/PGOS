@@ -51,6 +51,7 @@ export default function AnalyticsPage() {
     isLiveDB,
     syncStatus,
     getPropertyOccupancyStats,
+    allPropertyPnL,
   } = usePGStore();
 
   const [isVerifyingAPI, setIsVerifyingAPI] = React.useState(false);
@@ -383,6 +384,51 @@ export default function AnalyticsPage() {
                 </tr>
               ))}
             </tbody>
+          </table>
+        </div>
+      </Card>
+
+      {/* Per-Property P&L */}
+      <Card className="glass-card overflow-hidden p-0 border border-slate-800/80">
+        <div className="p-4 border-b border-slate-800 flex items-center justify-between">
+          <div>
+            <CardTitle className="text-base">Per-Property Profit &amp; Loss</CardTitle>
+            <p className="text-xs text-slate-400 mt-0.5">
+              Revenue is paid rent only. Late fees are never included in revenue or NOI.
+            </p>
+          </div>
+          <span className="text-[11px] text-slate-400">{allPropertyPnL.length} properties</span>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead className="bg-slate-950/60 text-slate-400 border-b border-slate-800">
+              <tr>
+                <th className="p-4 font-semibold">Property</th>
+                <th className="p-4 font-semibold">Revenue</th>
+                <th className="p-4 font-semibold">Expenses</th>
+                <th className="p-4 font-semibold text-right">NOI</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-800/60 text-slate-200">
+              {allPropertyPnL.map((row) => (
+                <tr key={row.property_id} className="hover:bg-slate-800/40 transition-colors">
+                  <td className="p-4 font-bold text-white">{row.property_name}</td>
+                  <td className="p-4 font-semibold text-emerald-400">{formatINR(row.revenue)}</td>
+                  <td className="p-4 font-semibold text-rose-400">{formatINR(row.expenses)}</td>
+                  <td className={`p-4 text-right font-bold ${row.noi >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                    {formatINR(row.noi)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot className="border-t border-slate-700 bg-slate-950/60 text-white font-bold">
+              <tr>
+                <td className="p-4">Total</td>
+                <td className="p-4">{formatINR(allPropertyPnL.reduce((s, r) => s + r.revenue, 0))}</td>
+                <td className="p-4">{formatINR(allPropertyPnL.reduce((s, r) => s + r.expenses, 0))}</td>
+                <td className="p-4 text-right">{formatINR(allPropertyPnL.reduce((s, r) => s + r.noi, 0))}</td>
+              </tr>
+            </tfoot>
           </table>
         </div>
       </Card>

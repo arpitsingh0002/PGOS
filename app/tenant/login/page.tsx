@@ -7,6 +7,7 @@ import { Phone, ArrowRight, ShieldCheck, Sparkles, Building2 } from 'lucide-reac
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { DEMO_TENANT } from '@/lib/data/initial-data';
+import { setSessionRole } from '@/lib/auth';
 
 export default function TenantLoginPage() {
   const router = useRouter();
@@ -31,11 +32,13 @@ export default function TenantLoginPage() {
       return;
     }
     toast.success(`Welcome back, ${DEMO_TENANT.full_name}!`);
+    setSessionRole('tenant');
     router.push('/tenant/dashboard');
   };
 
   const handleDemoBypass = () => {
     toast.success(`Demo login successful: Welcome back, ${DEMO_TENANT.full_name}!`);
+    setSessionRole('tenant');
     router.push('/tenant/dashboard');
   };
 

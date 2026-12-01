@@ -25,11 +25,45 @@ import { toast } from 'sonner';
 
 export default function PaymentsPage() {
   const router = useRouter();
-  const { payments, properties, addPayment } = usePGStore();
+  const { payments, properties, tenants, rentReminders, recordCashRent } = usePGStore();
 
   const [search, setSearch] = React.useState('');
   const [filterMonth, setFilterMonth] = React.useState('all');
   const [filterStatus, setFilterStatus] = React.useState('all');
+
+  // Record cash rent (front-desk) form state
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const [cashTenantId, setCashTenantId] = React.useState('');
+  const [cashAmount, setCashAmount] = React.useState('');
+  const [cashDate, setCashDate] = React.useState(todayStr);
+  const [cashReceipt, setCashReceipt] = React.useState<string | null>(null);
+
+  // Late fees are display only: never added to revenue or NOI.
+  const totalLateFee = rentReminders.reduce((sum, r) => sum + r.lateFee, 0);
+  const lateFeeByKey = new Map(
+    rentReminders.map((r) => [`${r.tenant_id}|${r.for_month}`, r.lateFee])
+  );
+
+  const handleRecordCashRent = (e: React.FormEvent) => {
+    e.preventDefault();
+    const amount = parseFloat(cashAmount);
+    if (!cashTenantId) {
+      toast.error('Please select a tenant');
+      return;
+    }
+    if (isNaN(amount) || amount <= 0) {
+      toast.error('Please enter a valid amount');
+      return;
+    }
+    const recorded = recordCashRent(cashTenantId, amount, cashDate);
+    if (!recorded) {
+      toast.error('Tenant not found');
+      return;
+    }
+    setCashReceipt(recorded.receipt_number);
+    toast.success(`Cash rent of ${formatINR(amount)} recorded`);
+    setCashAmount('');
+  };
 
   const filtered = payments.filter((p) => {
     const matchesSearch =
@@ -79,7 +113,7 @@ export default function PaymentsPage() {
       </div>
 
       {/* Financial Quick Glance */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Card className="glass-card border-slate-300 shadow-sm">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-800">Total Collected (Filtered)</span>
@@ -95,7 +129,75 @@ export default function PaymentsPage() {
           </div>
           <p className="text-3xl font-black text-amber-800 mt-2">{formatINR(totalPending)}</p>
         </Card>
+
+        <Card className="glass-card border-slate-300 shadow-sm">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-800">Late Fee Total (Display Only)</span>
+            <Clock className="h-4.5 w-4.5 text-rose-700 stroke-[2.5]" />
+          </div>
+          <p className="text-3xl font-black text-rose-800 mt-2">{formatINR(totalLateFee)}</p>
+          <p className="text-[11px] font-semibold text-slate-600 mt-1">
+            Rs 100/day, capped at Rs 1,000. Not added to revenue or NOI.
+          </p>
+        </Card>
       </div>
+
+      {/* Record cash rent */}
+      <Card className="glass-card border-slate-300 shadow-sm p-4">
+        <h2 className="text-sm font-black text-slate-950 flex items-center gap-2">
+          <CreditCard className="h-4 w-4 text-orange-600" /> Record cash rent
+        </h2>
+        <p className="text-xs font-semibold text-slate-600 mt-0.5">
+          Front-desk cash collection (demo). The payment is added to the register below with mode Cash.
+        </p>
+        <form onSubmit={handleRecordCashRent} className="mt-3 flex flex-col sm:flex-row sm:items-end gap-3 text-xs">
+          <div className="flex-1 min-w-[180px]">
+            <label className="text-slate-800 font-bold block mb-1">Tenant</label>
+            <select
+              value={cashTenantId}
+              onChange={(e) => setCashTenantId(e.target.value)}
+              className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-950 focus:outline-none cursor-pointer"
+            >
+              <option value="">Select tenant</option>
+              {tenants
+                .filter((t) => t.status === 'active')
+                .map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.full_name} ({t.room_number || t.property_name || ''})
+                  </option>
+                ))}
+            </select>
+          </div>
+          <div>
+            <label className="text-slate-800 font-bold block mb-1">Amount (Rs)</label>
+            <input
+              type="number"
+              min="1"
+              placeholder="8500"
+              value={cashAmount}
+              onChange={(e) => setCashAmount(e.target.value)}
+              className="w-32 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-950 focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="text-slate-800 font-bold block mb-1">Date</label>
+            <input
+              type="date"
+              value={cashDate}
+              onChange={(e) => setCashDate(e.target.value)}
+              className="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-950 focus:outline-none"
+            />
+          </div>
+          <Button type="submit" size="sm" className="bg-orange-600 hover:bg-orange-500 text-white font-bold gap-1.5 text-xs">
+            <Plus className="h-4 w-4 stroke-[2.5]" /> Record cash rent
+          </Button>
+        </form>
+        {cashReceipt && (
+          <p className="mt-3 text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-300 rounded-xl px-3 py-2">
+            Cash rent recorded. Receipt number: <span className="font-mono">{cashReceipt}</span>
+          </p>
+        )}
+      </Card>
 
       {/* Filters Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center gap-3">
@@ -134,6 +236,7 @@ export default function PaymentsPage() {
                 <th className="p-4 font-black">Tenant & Room</th>
                 <th className="p-4 font-black">Billing Cycle</th>
                 <th className="p-4 font-black">Amount</th>
+                <th className="p-4 font-black">Late Fee</th>
                 <th className="p-4 font-black">Payment Date</th>
                 <th className="p-4 font-black">Mode & Ref</th>
                 <th className="p-4 font-black">Status</th>
@@ -152,6 +255,15 @@ export default function PaymentsPage() {
                     </td>
                     <td className="p-4 font-bold text-slate-800 capitalize">{pay.for_month} &bull; {pay.payment_type}</td>
                     <td className="p-4 font-black text-slate-950 text-sm">{formatINR(pay.amount)}</td>
+                    <td className="p-4 font-bold text-slate-800">
+                      {(lateFeeByKey.get(`${pay.tenant_id}|${pay.for_month}`) || 0) > 0 ? (
+                        <span className="text-rose-700">
+                          {formatINR(lateFeeByKey.get(`${pay.tenant_id}|${pay.for_month}`) || 0)}
+                        </span>
+                      ) : (
+                        <span className="text-slate-500">—</span>
+                      )}
+                    </td>
                     <td className="p-4 font-bold text-slate-800">{formatDate(pay.payment_date)}</td>
                     <td className="p-4">
                       <p className="text-slate-950 font-bold">{pay.payment_mode}</p>

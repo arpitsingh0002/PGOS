@@ -256,6 +256,10 @@ export interface Task {
   priority: ComplaintPriority;
   due_date?: string;
   created_at: string;
+  // Photo proof of completion (file name only; no upload backend)
+  proof_note?: string;
+  proof_file_name?: string;
+  proof_attached_at?: string;
   // Relations
   assigned_staff_name?: string;
 }
@@ -381,3 +385,116 @@ export interface InventoryRequest {
   property_name?: string;
 }
 
+
+// -------------------------------------------------------------
+// Phase A: new data-layer types (no UI changes)
+// -------------------------------------------------------------
+
+export interface SopChecklistItem {
+  id: string;
+  title: string;
+  detail?: string;
+  done: boolean;
+  date: string; // YYYY-MM-DD
+}
+
+export type StaffLeaveStatus = 'pending' | 'approved' | 'rejected';
+
+export interface StaffLeave {
+  id: string;
+  staff_id: string;
+  staff_name: string;
+  from_date: string; // YYYY-MM-DD
+  to_date: string; // YYYY-MM-DD
+  reason: string;
+  status: StaffLeaveStatus;
+  created_at: string;
+}
+
+export type VacateNoticeStatus = 'submitted' | 'acknowledged' | 'completed' | 'withdrawn';
+
+export interface VacateNotice {
+  id: string;
+  tenant_id: string;
+  tenant_name: string;
+  property_id: string;
+  room_number?: string;
+  notice_date: string; // YYYY-MM-DD
+  vacate_date: string; // YYYY-MM-DD
+  reason: string;
+  status: VacateNoticeStatus;
+  created_at: string;
+}
+
+export type RoomChangeStatus = 'pending' | 'approved' | 'rejected';
+
+export interface RoomChangeRequest {
+  id: string;
+  tenant_id: string;
+  tenant_name: string;
+  property_id: string;
+  current_room: string;
+  current_bed: string;
+  requested_room?: string;
+  preference: string;
+  reason: string;
+  status: RoomChangeStatus;
+  created_at: string;
+}
+
+export type MessMeal = 'breakfast' | 'lunch' | 'snacks' | 'dinner';
+
+export interface MessFeedback {
+  id: string;
+  tenant_id: string;
+  tenant_name: string;
+  date: string; // YYYY-MM-DD
+  meal: MessMeal;
+  rating: number; // 1-5
+  comment?: string;
+  created_at: string;
+}
+
+export type BookingStatus = 'new' | 'contacted' | 'confirmed' | 'declined';
+
+export interface BookingRequest {
+  id: string;
+  property_id: string;
+  property_name: string;
+  name: string;
+  phone: string;
+  move_in_date: string; // YYYY-MM-DD
+  message?: string;
+  status: BookingStatus;
+  created_at: string;
+}
+
+export type VisitStatus = 'scheduled' | 'completed' | 'cancelled';
+
+export interface VisitSchedule {
+  id: string;
+  property_id: string;
+  property_name: string;
+  name: string;
+  phone: string;
+  visit_date: string; // YYYY-MM-DD
+  visit_time: string; // e.g. "11:00 AM"
+  status: VisitStatus;
+  created_at: string;
+}
+
+// -------------------------------------------------------------
+// Phase F: audit log (owner-visible, localStorage-backed).
+// App-side record of who did what; the DB mirror is supabase/audit_log
+// (see supabase/rls-policies.sql). Keep detail free of passwords,
+// card numbers, UPI IDs, or any other secret.
+// -------------------------------------------------------------
+
+export interface AuditLogEntry {
+  id: string;
+  actor: string; // e.g. "Owner (demo)"
+  actor_role: 'owner' | 'manager' | 'staff' | 'tenant' | 'system';
+  action: string; // e.g. "payment_added", "task_status", "login"
+  detail?: string;
+  created_at: string; // ISO timestamp
+}
